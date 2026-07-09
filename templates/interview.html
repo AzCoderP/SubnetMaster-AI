@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Interview Prep — SubnetMaster AI{% endblock %}
+
+{% block head_extra %}
+<style>
+.interview-hero { background: linear-gradient(135deg,#0f172a,#1e40af); color:white; padding:32px 40px; border-radius:16px; margin-bottom:24px; }
+.mode-card { border:1px solid #e2e8f0; border-radius:12px; padding:18px; cursor:pointer; transition:all .2s; }
+.mode-card:hover { border-color:#1e40af; box-shadow:0 4px 12px rgba(30,64,175,.1); transform:translateY(-2px); }
+.question-card { background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:22px; margin-bottom:18px; }
+.timer { font-size:1.6rem; font-weight:700; color:#1e40af; font-family:monospace; }
+.result-grade { font-size:3.5rem; font-weight:800; line-height:1; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="interview-hero">
+    <h1 style="margin:0 0 8px;"><i class="fas fa-user-tie"></i> Network Engineer Interview Prep</h1>
+    <p style="margin:0; opacity:0.9;">Practice the exact questions companies ask junior network engineers and CCNA candidates. Timed + detailed feedback.</p>
+</div>
+
+{% if result %}
+<!-- RESULTS -->
+<div class="card">
+    <div style="display:flex; align-items:center; gap:20px;">
+        <div>
+            <div class="result-grade grade-{{ result.grade }}">{{ result.score_pct }}%</div>
+            <div style="font-size:1.1rem; font-weight:600;">{{ result.score }} / {{ result.total }} correct</div>
+        </div>
+        <div style="flex:1;">
+            <h2 style="margin:0 0 6px;">Mock Interview Complete</h2>
+            <p style="margin:0;">{{ result.feedback }}</p>
+        </div>
+    </div>
+
+    <hr style="margin:24px 0;">
+
+    <h3>Detailed Feedback</h3>
+    {% for d in result.details %}
+    <div class="question-card" style="border-left:5px solid {% if d.is_correct %}#16a34a{% else %}#dc2626{% endif %};">
+        <div style="font-weight:600;">{{ d.question }}</div>
+        <div style="margin-top:8px; font-size:0.9rem;">
+            <strong>Your answer:</strong> <span style="font-family:monospace;">{{ d.your_answer or "—" }}</span><br>
+            <strong>Expected:</strong> <span style="font-family:monospace; color:#1e40af;">{{ d.correct_answer }}</span>
+        </div>
+        <div style="margin-top:10px; font-size:0.85rem; background:#f8fafc; padding:10px; border-radius:6px;">
+            {{ d.explanation }}
+        </div>
+        <div style="margin-top:6px; font-size:0.75rem; color:#64748b;">{{ d.category }} • {{ d.difficulty }}</div>
+    </div>
+    {% endfor %}
+
+    <div style="margin-top:16px;">
+        <a href="/interview" class="btn-primary"><i class="fas fa-redo"></i> Try Another Round</a>
+        <a href="/portfolio" class="btn-secondary" style="margin-left:8px;">Add to Portfolio</a>
+    </div>
+</div>
+
+{% elif questions %}
+<!-- RUNNING INTERVIEW -->
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div>
+            <strong>Mode:</strong> {{ mode|capitalize }} &nbsp;•&nbsp; {{ questions|length }} questions
+        </div>
+        <div class="timer" id="timer">15:00</div>
+    </div>
+
+    <form method="POST" action="/interview">
+        {% for q in questions %}
+        <div class="question-card">
+            <div style="font-weight:600; margin-bottom:10px;">{{ loop.index }}. {{ q.question }}</div>
+
+            {% if q.type == "mcq" %}
+                {% for opt in q.options %}
+                <label style="display:block; margin:6px 0;">
+                    <input type="radio" name="ans_{{ q.id }}" value="{{ opt }}" required> {{ opt }}
+                </label>
+                {% endfor %}
+            {% else %}
+                <input type="text" name="ans_{{ q.id }}" placeholder="Your answer..." style="width:100%; padding:10px; border:2px solid #cbd5e1; border-radius:8px;" required>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="btn-primary" style="width:100%; padding:14px; font-size:1.05rem;">
+            <i class="fas fa-check-double"></i> Submit Answers &amp; Get Feedback
+        </button>
+    </form>
+</div>
+
+<script>
+let timeLeft = 15 * 60;
+const timerEl = document.getElementById('timer');
+const interval = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
+    timerEl.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+    if (timeLeft <= 0) {
+        clearInterval(interval);
+        document.querySelector('form').submit();
+    }
+}, 1000);
+</script>
+
+{% else %}
+<!-- MODE SELECTION -->
+<div class="card">
+    <h2 style="margin-bottom:16px;">Choose Your Practice Mode</h2>
+
+    <form method="POST" action="/interview">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:14px; margin-bottom:20px;">
+            <div class="mode-card" onclick="selectMode(this, 'mixed')">
+                <input type="radio" name="mode" value="mixed" checked hidden>
+                <strong><i class="fas fa-random"></i> Mixed Mock Interview</strong>
+                <p style="margin:6px 0 0; font-size:0.9rem;">8 random questions covering subnetting, design, IPv6 and security.</p>
+            </div>
+            <div class="mode-card" onclick="selectMode(this, 'subnet')">
+                <input type="radio" name="mode" value="subnet" hidden>
+                <strong><i class="fas fa-calculator"></i> Subnet Speed Round</strong>
+                <p style="margin:6px 0 0; font-size:0.9rem;">Fast VLSM &amp; CIDR calculations — what companies test in 5 minutes.</p>
+            </div>
+            <div class="mode-card" onclick="selectMode(this, 'design')">
+                <input type="radio" name="mode" value="design" hidden>
+                <strong><i class="fas fa-project-diagram"></i> Design Whiteboard</strong>
+                <p style="margin:6px 0 0; font-size:0.9rem;">Realistic company scenarios. Explain your reasoning.</p>
+            </div>
+            <div class="mode-card" onclick="selectMode(this, 'ipv6')">
+                <input type="radio" name="mode" value="ipv6" hidden>
+                <strong><i class="fas fa-globe"></i> IPv6 Focus</strong>
+                <p style="margin:6px 0 0; font-size:0.9rem;">Modern addressing questions companies are starting to ask.</p>
+            </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+            <label>Number of questions</label>
+            <input type="number" name="count" value="8" min="5" max="12" style="width:120px;">
+        </div>
+
+        <button type="submit" name="start" value="1" class="btn-primary" style="padding:14px 32px; font-size:1rem;">
+            <i class="fas fa-play"></i> Start Timed Interview
+        </button>
+    </form>
+</div>
+
+<div class="card">
+    <h3><i class="fas fa-lightbulb"></i> Pro Tips for Real Interviews</h3>
+    <ul style="margin:8px 0 0 20px;">
+        <li>Always explain <strong>why</strong> you chose a certain prefix length.</li>
+        <li>Mention growth (reserve space) and security (separate zones).</li>
+        <li>For IPv6: know /56 vs /64 vs /127 clearly.</li>
+        <li>Companies love seeing you think about summarization and ACLs early.</li>
+    </ul>
+</div>
+
+<script>
+function selectMode(el, mode) {
+    document.querySelectorAll('.mode-card').forEach(c => c.style.borderColor = '#e2e8f0');
+    el.style.borderColor = '#1e40af';
+    const radios = document.getElementsByName('mode');
+    for (let r of radios) if (r.value === mode) r.checked = true;
+}
+</script>
+{% endif %}
+{% endblock %}

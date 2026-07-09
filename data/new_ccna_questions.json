@@ -1,0 +1,212 @@
+[
+  {
+    "id": 1001,
+    "question": "What is the last usable host address in the subnet 172.16.4.0/23?",
+    "options": {
+      "A": "172.16.5.254",
+      "B": "172.16.4.254",
+      "C": "172.16.5.255",
+      "D": "172.16.6.1"
+    },
+    "answer": "A",
+    "explanation": "172.16.4.0/23 has a block size of 512. Network address is 172.16.4.0 and broadcast is 172.16.5.255. Last usable host is therefore 172.16.5.254.",
+    "topic": "subnetting",
+    "difficulty": 3
+  },
+  {
+    "id": 1002,
+    "question": "A router has the following routes: 172.16.0.0/16, 172.16.1.0/24, 172.16.1.128/25. Which route is the longest match for destination 172.16.1.200?",
+    "options": {
+      "A": "172.16.0.0/16",
+      "B": "172.16.1.0/24",
+      "C": "172.16.1.128/25",
+      "D": "All are equal"
+    },
+    "answer": "C",
+    "explanation": "Longest prefix match always wins in routing. A /25 is more specific than a /24 or /16.",
+    "topic": "routing",
+    "difficulty": 4
+  },
+  {
+    "id": 1003,
+    "question": "Which IPv6 address type is used for communication between devices on the same link and is automatically configured on every interface?",
+    "options": {
+      "A": "Global Unicast",
+      "B": "Unique Local (ULA)",
+      "C": "Link-Local",
+      "D": "Anycast"
+    },
+    "answer": "C",
+    "explanation": "Link-local addresses (FE80::/10) are automatically configured and used for protocols like NDP and SLAAC on the local link only.",
+    "topic": "ipv6",
+    "difficulty": 2
+  },
+  {
+    "id": 1004,
+    "question": "How many /64 subnets can be created from a single /56 prefix allocation?",
+    "options": {
+      "A": "64",
+      "B": "256",
+      "C": "1024",
+      "D": "4096"
+    },
+    "answer": "B",
+    "explanation": "From /56 to /64 is 8 bits of subnetting. 2^8 = 256 possible /64 subnets.",
+    "topic": "ipv6",
+    "difficulty": 3
+  },
+  {
+    "id": 1005,
+    "question": "What is the primary purpose of enabling DHCP snooping on a Cisco switch?",
+    "options": {
+      "A": "To speed up IP address assignment",
+      "B": "To prevent rogue DHCP servers from operating on the network",
+      "C": "To encrypt all DHCP messages",
+      "D": "To load-balance DHCP requests across multiple servers"
+    },
+    "answer": "B",
+    "explanation": "DHCP snooping builds a binding database of legitimate leases and drops DHCP server messages received on untrusted ports.",
+    "topic": "security",
+    "difficulty": 3
+  },
+  {
+    "id": 1006,
+    "question": "What two benefits does sticky MAC address learning provide when used with port security? (Choose two.)",
+    "options": {
+      "A": "Learned MAC addresses are automatically saved to the running configuration",
+      "B": "It prevents MAC address spoofing attacks",
+      "C": "It requires manual configuration of every allowed MAC",
+      "D": "Dynamically learned MACs become permanent on the port"
+    },
+    "answer": "A",
+    "explanation": "Sticky learning dynamically learns MACs and writes them to the config with 'switchport port-security mac-address sticky'. Combined with a maximum MAC limit, it provides strong security without manual entry for every device.",
+    "topic": "security",
+    "difficulty": 4
+  },
+  {
+    "id": 1007,
+    "question": "In modern network automation, which two protocols are commonly used to configure Cisco devices programmatically? (Choose two.)",
+    "options": {
+      "A": "SNMPv2c",
+      "B": "NETCONF",
+      "C": "RESTCONF",
+      "D": "Telnet"
+    },
+    "answer": "B",
+    "explanation": "NETCONF and RESTCONF are the modern standards for model-driven configuration. SSH is still used for CLI automation, but NETCONF/RESTCONF are preferred for IaC.",
+    "topic": "general",
+    "difficulty": 3
+  },
+  {
+    "id": 1008,
+    "question": "What does the concept of \"Infrastructure as Code\" primarily enable in networking?",
+    "options": {
+      "A": "Faster manual CLI configuration",
+      "B": "Treating network device configuration as software that can be version controlled, tested, and deployed automatically",
+      "C": "Replacing all network engineers with developers",
+      "D": "Only using GUI tools for changes"
+    },
+    "answer": "B",
+    "explanation": "IaC brings software engineering practices (Git, CI/CD, testing) to network configuration, making changes repeatable, auditable, and less error-prone.",
+    "topic": "general",
+    "difficulty": 2
+  },
+  {
+    "id": 1009,
+    "question": "Which feature in WPA3 helps protect against offline dictionary attacks on the pre-shared key?",
+    "options": {
+      "A": "TKIP",
+      "B": "SAE (Simultaneous Authentication of Equals)",
+      "C": "WEP",
+      "D": "Open System authentication"
+    },
+    "answer": "B",
+    "explanation": "WPA3 uses SAE (Dragonfly handshake) which provides forward secrecy and makes offline brute-force attacks significantly harder than WPA2-PSK.",
+    "topic": "wireless",
+    "difficulty": 4
+  },
+  {
+    "id": 1010,
+    "question": "Which WAN access technology uses virtual circuits and is often used to deliver Ethernet services over a service provider core?",
+    "options": {
+      "A": "DMVPN",
+      "B": "Metro Ethernet (E-Line / E-LAN)",
+      "C": "PPPoE",
+      "D": "GRE tunnels"
+    },
+    "answer": "B",
+    "explanation": "Metro Ethernet provides Layer 2 Ethernet connectivity over MPLS or other cores using virtual circuits (E-Line, E-LAN, E-Tree).",
+    "topic": "wan",
+    "difficulty": 3
+  },
+  {
+    "id": 1011,
+    "question": "What is the main function of the command 'ip helper-address' configured on a router interface?",
+    "options": {
+      "A": "To convert unicast DHCP requests into broadcasts",
+      "B": "To forward DHCP broadcast requests as unicast packets to a remote DHCP server",
+      "C": "To act as a DHCP server itself",
+      "D": "To block all BOOTP traffic"
+    },
+    "answer": "B",
+    "explanation": "ip helper-address (DHCP relay) converts client DHCP broadcasts into unicasts directed at the configured DHCP server IP, allowing centralized DHCP across VLANs and routers.",
+    "topic": "tcp_ip",
+    "difficulty": 2
+  },
+  {
+    "id": 1012,
+    "question": "By default, what OSPF network type is used on a Cisco router Ethernet interface?",
+    "options": {
+      "A": "Point-to-point",
+      "B": "Broadcast (DR/BDR election occurs)",
+      "C": "Non-broadcast multi-access",
+      "D": "Point-to-multipoint non-broadcast"
+    },
+    "answer": "B",
+    "explanation": "Ethernet interfaces default to OSPF Broadcast network type. DR and BDR are elected on multi-access segments.",
+    "topic": "routing",
+    "difficulty": 3
+  },
+  {
+    "id": 1013,
+    "question": "A frame with a destination MAC address of FF:FF:FF:FF:FF:FF is classified as what type of frame?",
+    "options": {
+      "A": "Unicast",
+      "B": "Multicast",
+      "C": "Broadcast",
+      "D": "Anycast"
+    },
+    "answer": "C",
+    "explanation": "The all-ones MAC address is the Layer 2 broadcast address. It is flooded to all devices in the broadcast domain.",
+    "topic": "switching",
+    "difficulty": 1
+  },
+  {
+    "id": 1014,
+    "question": "Which two statements are true about the native VLAN on a trunk? (Choose two.)",
+    "options": {
+      "A": "It is tagged with VLAN ID 1 by default",
+      "B": "It carries untagged traffic on the trunk",
+      "C": "It must be the same on both ends of the trunk for proper operation",
+      "D": "It cannot carry user data"
+    },
+    "answer": "B",
+    "explanation": "The native VLAN is the only VLAN sent untagged on an 802.1Q trunk. It must match on both sides to avoid security and connectivity problems.",
+    "topic": "switching",
+    "difficulty": 3
+  },
+  {
+    "id": 1015,
+    "question": "What is the default administrative distance of a directly connected interface route?",
+    "options": {
+      "A": "0",
+      "B": "1",
+      "C": "90",
+      "D": "110"
+    },
+    "answer": "A",
+    "explanation": "Directly connected routes have the best (lowest) administrative distance of 0. Static routes have AD of 1.",
+    "topic": "routing",
+    "difficulty": 2
+  }
+]

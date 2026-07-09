@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}My Networking Portfolio — SubnetMaster AI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header" style="border-bottom:none;">
+        <h1 class="card-title"><i class="fas fa-file-export"></i> My Networking Portfolio</h1>
+    </div>
+
+    <p style="max-width:620px;">Turn everything you’ve done in SubnetMaster AI into a clean, professional document you can send to companies or put on your GitHub/LinkedIn.</p>
+
+    <form method="POST" style="margin:16px 0;">
+        <label>Your Name (for the portfolio)</label>
+        <div style="display:flex; gap:10px; max-width:420px;">
+            <input type="text" name="name" value="{{ username }}" style="flex:1;" placeholder="Your Full Name">
+            <button type="submit" class="btn-primary">Update</button>
+        </div>
+    </form>
+
+    <!-- HR / Verified Engineer Section -->
+    <div style="margin:20px 0; padding:16px; background:#fefce8; border:1px solid #fde047; border-radius:10px;">
+        <strong><i class="fas fa-briefcase"></i> HR Portal — Open to Work</strong>
+        <p style="margin:8px 0; font-size:0.9rem;">Companies using SubnetMaster AI HR Portal can see your real performance data.</p>
+
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="open-to-work-toggle"
+                   {% if session.get('open_to_work') %}checked{% endif %}
+                   onchange="toggleJobSeeking(this.checked)">
+            <span><strong>İş axtarıram</strong> / <strong>Open to Work</strong> — show me to verified employers</span>
+        </label>
+        <small style="color:#854d0e;">Your verified CCNA scores, lab completion times, and designs will be visible in the HR portal.</small>
+    </div>
+
+    <div style="margin:20px 0;">
+        <a href="/portfolio?download=pdf" class="btn-primary" style="padding:12px 24px; font-size:1rem;">
+            <i class="fas fa-download"></i> Download Professional PDF
+        </a>
+        <a href="#preview" class="btn-secondary" style="margin-left:10px;">View Live Preview</a>
+    </div>
+</div>
+
+<div id="preview" class="card" style="padding:0; overflow:hidden;">
+    <div style="padding:16px 24px; background:#f1f5f9; font-size:0.85rem; display:flex; justify-content:space-between; align-items:center;">
+        <strong>Live Preview</strong>
+        <span style="color:#64748b;">Print this page or use the PDF button above for best results</span>
+    </div>
+    <div style="padding:20px;">
+        {{ portfolio_html | safe }}
+    </div>
+</div>
+
+<div class="card">
+    <h3>How Companies See This</h3>
+    <p>This portfolio shows real, practical skills: VLSM design, IPv6 planning, security-aware segmentation, and interview-level thinking — all demonstrated through projects instead of just certificates.</p>
+    <ul>
+        <li>Put the PDF in your job applications</li>
+        <li>Link the live preview from your LinkedIn or CV</li>
+        <li>Update it every time you finish a design or challenge</li>
+    </ul>
+</div>
+
+<script>
+async function toggleJobSeeking(enabled) {
+    try {
+        const res = await fetch('/api/profile/job-seeking', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ open_to_work: enabled })
+        });
+        const data = await res.json();
+        if (data.success) {
+            const msg = enabled ? 'You are now visible to HRs in the Verified Engineer portal.' :
+                                   'You are hidden from the HR portal.';
+            alert(msg);
+        }
+    } catch(e) {
+        alert('Could not update status. Please try again.');
+    }
+}
+</script>
+{% endblock %}

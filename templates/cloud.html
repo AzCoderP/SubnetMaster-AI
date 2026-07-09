@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero">
+    <div class="hero-content">
+        <h1>☁️ Cloud Export</h1>
+        <p class="subtitle">Export your subnet plan to AWS, Azure, or GCP</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-cloud"></i>
+            {{ t.cloud_export_title or "Cloud Provider Configurations" }}
+        </h2>
+    </div>
+
+    <p style="margin-bottom: 20px;">
+        <strong>Base Network:</strong> <span class="mono">{{ base_network }}</span>
+    </p>
+
+    <div class="cloud-providers">
+        <!-- AWS Section -->
+        <div class="cloud-section">
+            <div class="cloud-header aws">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/9/93/Amazon_Web_Services_Logo.svg" alt="AWS" class="cloud-logo">
+                <h3>Amazon Web Services (AWS)</h3>
+            </div>
+            <div class="cloud-formats">
+                <a href="/export/cloud/aws/terraform" class="cloud-btn terraform">
+                    <i class="fab fa-terraform"></i>
+                    Terraform (.tf)
+                </a>
+                <a href="/export/cloud/aws/cloudformation" class="cloud-btn cloudformation">
+                    <i class="fas fa-cloud"></i>
+                    CloudFormation (.yaml)
+                </a>
+            </div>
+        </div>
+
+        <!-- Azure Section -->
+        <div class="cloud-section">
+            <div class="cloud-header azure">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Microsoft_Azure.svg" alt="Azure" class="cloud-logo">
+                <h3>Microsoft Azure</h3>
+            </div>
+            <div class="cloud-formats">
+                <a href="/export/cloud/azure" class="cloud-btn arm">
+                    <i class="fas fa-file-code"></i>
+                    ARM Template (.json)
+                </a>
+            </div>
+        </div>
+
+        <!-- GCP Section -->
+        <div class="cloud-section">
+            <div class="cloud-header gcp">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Google_Cloud_logo.svg" alt="GCP" class="cloud-logo">
+                <h3>Google Cloud Platform (GCP)</h3>
+            </div>
+            <div class="cloud-formats">
+                <a href="/export/cloud/gcp" class="cloud-btn gcloud">
+                    <i class="fas fa-terminal"></i>
+                    gcloud CLI (.sh)
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="actions">
+    <a href="/result" class="btn-primary">
+        <i class="fas fa-arrow-left"></i>
+        Back to Results
+    </a>
+    <a href="/" class="btn-secondary">
+        <i class="fas fa-calculator"></i>
+        New Calculation
+    </a>
+</div>
+
+<style>
+.cloud-providers {
+    display: grid;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.cloud-section {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.cloud-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 20px;
+    color: white;
+}
+
+.cloud-header.aws {
+    background: linear-gradient(135deg, #FF9900 0%, #FFB84D 100%);
+}
+
+.cloud-header.azure {
+    background: linear-gradient(135deg, #0078D4 0%, #00A4EF 100%);
+}
+
+.cloud-header.gcp {
+    background: linear-gradient(135deg, #4285F4 0%, #34A853 100%);
+}
+
+.cloud-logo {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+}
+
+.cloud-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.cloud-formats {
+    display: flex;
+    gap: 10px;
+    padding: 15px 20px;
+    background: #f8fafc;
+}
+
+.cloud-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.cloud-btn.terraform {
+    background: #7B42BC;
+    color: white;
+}
+
+.cloud-btn.terraform:hover {
+    background: #6B37AC;
+}
+
+.cloud-btn.cloudformation {
+    background: #FF9900;
+    color: white;
+}
+
+.cloud-btn.cloudformation:hover {
+    background: #E68A00;
+}
+
+.cloud-btn.arm {
+    background: #0078D4;
+    color: white;
+}
+
+.cloud-btn.arm:hover {
+    background: #0069B5;
+}
+
+.cloud-btn.gcloud {
+    background: #4285F4;
+    color: white;
+}
+
+.cloud-btn.gcloud:hover {
+    background: #3574D9;
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,175 @@
+{
+  "title": "CCNA Packet Tracer Labs",
+  "sources": [
+    "itexamanswers.net CCNA 1-4 Activities",
+    "Local CiscoPacketTracer folder",
+    "SubnetMaster PT Challenges"
+  ],
+  "labs": [
+    {
+      "id": "pt_basic_connectivity",
+      "title": "Implementing Basic Connectivity",
+      "module": "networking",
+      "difficulty": "beginner",
+      "skills": ["IP addressing", "Default gateway", "Ping"],
+      "itexam_url": "https://itexamanswers.net/2-3-2-5-packet-tracer-implementing-basic-connectivity-answers.html",
+      "local_pdf": null,
+      "challenge_link": "/challenges/single-subnet-basics",
+      "description": "Connect PCs to a switch and router. Assign IPs and verify with ping."
+    },
+    {
+      "id": "pt_ios_nav",
+      "title": "Navigating the IOS",
+      "module": "networking",
+      "difficulty": "beginner",
+      "skills": ["CLI modes", "show commands", "configure terminal"],
+      "itexam_url": "https://itexamanswers.net/2-1-4-6-packet-tracer-navigating-the-ios-instruction-answers.html",
+      "local_pdf": null,
+      "challenge_link": null,
+      "description": "Practice user/exec/privileged/config modes on router and switch."
+    },
+    {
+      "id": "pt_switch_init",
+      "title": "Configuring Initial Switch Settings",
+      "module": "networking",
+      "difficulty": "beginner",
+      "skills": ["Hostname", "Banner", "Management VLAN", "SSH prep"],
+      "itexam_url": "https://itexamanswers.net/2-2-3-4-packet-tracer-configuring-initial-switch-settings-instruction-answers.html",
+      "local_pdf": null,
+      "challenge_link": null,
+      "description": "Basic switch setup — hostname, passwords, management IP."
+    },
+    {
+      "id": "pt_subnet_scenario",
+      "title": "Subnetting Scenario 1",
+      "module": "subnetting",
+      "difficulty": "intermediate",
+      "skills": ["Subnet design", "IP assignment"],
+      "itexam_url": "https://itexamanswers.net/8-1-4-7-packet-tracer-subnetting-scenario-1-answers.html",
+      "local_pdf": null,
+      "challenge_link": null,
+      "description": "Design subnets for a multi-department network from one block."
+    },
+    {
+      "id": "pt_vlsm",
+      "title": "VLSM Design and Implementation",
+      "module": "subnetting",
+      "difficulty": "intermediate",
+      "skills": ["VLSM", "Router interfaces", "Efficient allocation"],
+      "itexam_url": "https://itexamanswers.net/8-2-1-4-packet-tracer-designing-and-implementing-a-vlsm-addressing-scheme-answers.html",
+      "local_pdf": "C:\\Users\\cavid\\OneDrive\\Desktop\\CiscoPacketTracer\\11.9.3-packet-tracer---vlsm-design-and-implementation-practice.pdf",
+      "challenge_link": "/challenges/triple-vlsm-lab",
+      "description": "Full VLSM lab — design and implement addressing on router + PCs."
+    },
+    {
+      "id": "pt_vlsm_physical",
+      "title": "VLSM Addressing Scheme (Physical Mode)",
+      "module": "subnetting",
+      "difficulty": "advanced",
+      "skills": ["VLSM", "Physical cabling", "Cable management"],
+      "itexam_url": "https://itexamanswers.net/11-10-2-packet-tracer-design-and-implement-a-vlsm-addressing-scheme-physical-mode.html",
+      "local_pdf": "C:\\Users\\cavid\\OneDrive\\Desktop\\CiscoPacketTracer\\11.10.2-packet-tracer---design-and-implement-a-vlsm-addressing-scheme---physical-mode.pdf",
+      "challenge_link": null,
+      "description": "VLSM in physical workspace — cables, devices, and IPs."
+    },
+    {
+      "id": "pt_ipv6",
+      "title": "Configuring IPv6 Addressing",
+      "module": "subnetting",
+      "difficulty": "intermediate",
+      "skills": ["IPv6", "SLAAC", "Static IPv6"],
+      "itexam_url": "https://itexamanswers.net/7-2-4-9-packet-tracer-configuring-ipv6-addressing-answers.html",
+      "local_pdf": "C:\\Users\\cavid\\OneDrive\\Desktop\\CiscoPacketTracer\\12.6.6-packet-tracer---configure-ipv6-addressing.pdf",
+      "challenge_link": null,
+      "description": "Configure IPv6 on router interfaces and PCs."
+    },
+    {
+      "id": "pt_router_lan",
+      "title": "Connect a Router to a LAN",
+      "module": "routing",
+      "difficulty": "beginner",
+      "skills": ["Router gateway", "Switch connection", "PC gateway"],
+      "itexam_url": "https://itexamanswers.net/6-4-3-3-packet-tracer-connect-a-router-to-a-lan-answers.html",
+      "local_pdf": null,
+      "challenge_link": "/challenges/single-subnet-basics",
+      "description": "Router as default gateway for a LAN segment."
+    },
+    {
+      "id": "pt_troubleshoot_gw",
+      "title": "Troubleshooting Default Gateway Issues",
+      "module": "routing",
+      "difficulty": "intermediate",
+      "skills": ["Troubleshooting", "Default gateway", "Ping/trace"],
+      "itexam_url": "https://itexamanswers.net/6-4-3-4-packet-tracer-troubleshooting-default-gateway-issues-answers.html",
+      "local_pdf": null,
+      "challenge_link": null,
+      "description": "Find and fix gateway misconfigurations."
+    },
+    {
+      "id": "pt_ping_traceroute",
+      "title": "Ping and Traceroute Connectivity Test",
+      "module": "routing",
+      "difficulty": "beginner",
+      "skills": ["ICMP", "Traceroute", "Path verification"],
+      "itexam_url": "https://itexamanswers.net/7-3-2-6-packet-tracer-pinging-and-tracing-to-test-the-path-answers.html",
+      "local_pdf": "C:\\Users\\cavid\\OneDrive\\Desktop\\CiscoPacketTracer\\13.3.2-lab---use-ping-and-traceroute-to-test-network-connectivity.pdf",
+      "challenge_link": null,
+      "description": "Use ping and traceroute to verify end-to-end connectivity."
+    },
+    {
+      "id": "pt_dual_vlan",
+      "title": "Dual VLAN Router-on-a-Stick",
+      "module": "vlans",
+      "difficulty": "intermediate",
+      "skills": ["VLANs", "Trunk", "Sub-interfaces", "dot1Q"],
+      "itexam_url": "https://itexamanswers.net/ccna-2-routing-switching-essentials-v5-0-3-v6-0-exam-answers",
+      "local_pdf": null,
+      "challenge_link": "/challenges/dual-vlan-trunk",
+      "description": "Two VLANs, trunk link, router sub-interfaces — classic CCNA lab."
+    },
+    {
+      "id": "pt_troubleshoot_connectivity",
+      "title": "Troubleshooting Connectivity Issues",
+      "module": "vlans",
+      "difficulty": "advanced",
+      "skills": ["Troubleshooting", "VLAN", "ACL", "Routing"],
+      "itexam_url": "https://itexamanswers.net/11-4-3-6-packet-tracer-troubleshooting-connectivity-issues-answers.html",
+      "local_pdf": "C:\\Users\\cavid\\OneDrive\\Desktop\\CiscoPacketTracer\\17.7.6-packet-tracer---troubleshoot-connectivity-issues.pdf",
+      "challenge_link": null,
+      "description": "Multi-layer troubleshooting — VLAN, IP, routing errors."
+    },
+    {
+      "id": "pt_ssh",
+      "title": "Configuring Secure Passwords and SSH",
+      "module": "vlans",
+      "difficulty": "intermediate",
+      "skills": ["SSH", "Domain", "RSA keys", "Security"],
+      "itexam_url": "https://itexamanswers.net/11-2-4-5-packet-tracer-configuring-secure-passwords-ssh-instructions-answers.html",
+      "local_pdf": null,
+      "challenge_link": null,
+      "description": "Replace Telnet with SSH on switch/router."
+    },
+    {
+      "id": "pt_small_network",
+      "title": "Design and Build a Small Network",
+      "module": "networking",
+      "difficulty": "advanced",
+      "skills": ["Full design", "Physical mode", "Integration"],
+      "itexam_url": "https://itexamanswers.net/17-8-1-packet-tracer-design-and-build-a-small-network-physical-mode.html",
+      "local_pdf": "C:\\Users\\cavid\\OneDrive\\Desktop\\CiscoPacketTracer\\17.8.1-packet-tracer---design-and-build-a-small-network---physical-mode.pdf",
+      "challenge_link": null,
+      "description": "End-to-end small business network in physical workspace."
+    },
+    {
+      "id": "pt_skills_assessment",
+      "title": "ITN Practice Skills Assessment",
+      "module": "networking",
+      "difficulty": "expert",
+      "skills": ["CCNA 1 final skills", "Multi-topic integration"],
+      "itexam_url": "https://itexamanswers.net/ccna-1-v6-0-itn-practice-skills-assessment-packet-tracer-exam-answers.html",
+      "local_pdf": null,
+      "challenge_link": "/challenges/ccna-exam-prep",
+      "description": "Official-style CCNA 1 skills assessment — timed PT exam."
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}{{ t.ccna_adaptive or 'Adaptive CCNA' }} — SubnetMaster AI{% endblock %}
+{% block content %}
+
+<div class="ccna-quiz-header">
+    <a href="/ccna" class="back-link"><i class="fas fa-arrow-left"></i> {{ t.ccna_exam_prep or 'Exam Prep' }}</a>
+    <button type="button" class="btn-secondary btn-sm" id="end-session-btn" onclick="endSession()">
+        <i class="fas fa-flag-checkered"></i> {{ t.ccna_end_session or 'End Session' }}
+    </button>
+    <div class="adaptive-stats-bar" id="stats-bar">
+        <span class="adaptive-stat"><i class="fas fa-signal"></i> {{ t.ccna_level or 'Level' }}: <strong id="stat-level">{{ stats.level_label }}</strong></span>
+        <span class="adaptive-stat"><i class="fas fa-fire"></i> {{ t.ccna_streak or 'Streak' }}: <strong id="stat-streak">{{ stats.streak }}</strong></span>
+        <span class="adaptive-stat"><i class="fas fa-bullseye"></i> <strong id="stat-accuracy">{{ stats.accuracy }}%</strong></span>
+        <span class="adaptive-stat text-muted"><span id="stat-unique">{{ stats.unique_questions }}</span> {{ t.ccna_unique or 'unique questions' }}</span>
+        <span class="adaptive-stat timer-stopwatch-stat">
+            <i class="fas fa-stopwatch"></i> {{ t.ccna_elapsed or 'Elapsed' }}: <strong id="quiz-timer">{{ stats.formatted_elapsed or '00:00' }}</strong>
+        </span>
+    </div>
+</div>
+
+{% if question %}
+<div class="card ccna-question-card" id="question-card">
+    <div class="question-meta">
+        <span class="topic-tag">{{ question.topic_label }}</span>
+        <span class="difficulty-tag difficulty-{{ question.difficulty_label }}">{{ question.difficulty_label }}</span>
+    </div>
+    <div id="exhibit-wrap" class="ccna-exhibit-wrap" {% if not question.image %}style="display:none"{% endif %}>
+        <img id="exhibit-img" class="ccna-exhibit-img" src="{% if question.image %}{{ url_for('static', filename=question.image) }}{% endif %}" alt="Exhibit">
+    </div>
+    <h2 class="ccna-question-text" id="question-text">{{ question.question }}</h2>
+    <div class="ccna-options" id="options-list">
+        {% for letter in ['A','B','C','D'] %}
+        <button type="button" class="ccna-option" data-letter="{{ letter }}" onclick="selectOption('{{ letter }}')">
+            <span class="option-letter">{{ letter }}</span>
+            <span class="option-text">{{ question.options[letter] }}</span>
+        </button>
+        {% endfor %}
+    </div>
+    <div id="feedback-box" class="feedback-box" style="display:none"></div>
+    <div id="reteach-box" class="reteach-box" style="display:none"></div>
+    <div class="quiz-actions">
+        <button class="btn-primary" id="submit-btn" onclick="submitAnswer()" disabled>
+            <i class="fas fa-check"></i> {{ t.ccna_submit or 'Submit Answer' }}
+        </button>
+        <button class="btn-secondary" id="next-btn" onclick="nextQuestion()" style="display:none">
+            {{ t.ccna_next or 'Next' }} <i class="fas fa-arrow-right"></i>
+        </button>
+    </div>
+</div>
+{% else %}
+<div class="card"><p>{{ t.ccna_no_questions or 'Question pool exhausted. Try another topic!' }}</p>
+<a href="/ccna" class="btn-primary">{{ t.ccna_back or 'Back' }}</a></div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='ccna_timer.js') }}"></script>
+<script>
+let selectedAnswer = null;
+let answered = false;
+let quizTimer = null;
+
+function selectOption(letter) {
+    if (answered) return;
+    selectedAnswer = letter;
+    document.querySelectorAll('.ccna-option').forEach(el => {
+        el.classList.toggle('selected', el.dataset.letter === letter);
+    });
+    document.getElementById('submit-btn').disabled = false;
+}
+
+function renderExplanation(exp, correct) {
+    return `<div class="explain-block ${correct ? 'feedback-pass' : 'feedback-fail'}">
+        <div class="explain-row"><strong>💡 Concept:</strong> ${exp.concept || ''}</div>
+        <div class="explain-row"><strong>🔍 Logic:</strong> ${exp.logic || ''}</div>
+        <div class="explain-row exam-trick-row"><strong>🎯 Exam Trick:</strong> ${exp.exam_trick || ''}</div>
+        <div class="explain-short">${exp.short || ''}</div>
+    </div>`;
+}
+
+function renderReteach(rt) {
+    if (!rt) return '';
+    return `<div class="reteach-inner">
+        <h4><i class="fas fa-book-open"></i> Re-teach: ${rt.title}</h4>
+        <p>${rt.summary}</p>
+        <div class="reteach-content">${rt.content.replace(/\n/g,'<br>')}</div>
+        <div class="exam-trick-box"><strong>Exam Trick:</strong> ${rt.exam_trick}</div>
+        <a href="/ccna/learn/${rt.module_id}" class="btn-secondary btn-sm">Full lesson →</a>
+    </div>`;
+}
+
+async function submitAnswer() {
+    if (!selectedAnswer || answered) return;
+    answered = true;
+    document.getElementById('submit-btn').disabled = true;
+
+    const res = await fetch('/ccna/adaptive/answer', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({answer: selectedAnswer}),
+    });
+    const data = await res.json();
+
+    document.querySelectorAll('.ccna-option').forEach(el => {
+        const l = el.dataset.letter;
+        el.classList.remove('selected');
+        if (l === data.correct_answer) el.classList.add('correct');
+        else if (l === selectedAnswer && !data.correct) el.classList.add('wrong');
+    });
+
+    const fb = document.getElementById('feedback-box');
+    fb.style.display = 'block';
+    fb.innerHTML = `<strong>${data.correct ? '✓ Correct!' : '✗ Incorrect — Answer: ' + data.correct_answer}</strong>` +
+        renderExplanation(data.explanation || {}, data.correct);
+
+    if (data.reteach) {
+        const rt = document.getElementById('reteach-box');
+        rt.style.display = 'block';
+        rt.innerHTML = renderReteach(data.reteach);
+    }
+
+    document.getElementById('stat-level').textContent = data.level <= 2 ? 'easy' : data.level >= 4 ? 'hard' : 'medium';
+    document.getElementById('stat-streak').textContent = data.streak;
+    document.getElementById('stat-accuracy').textContent = data.score_pct + '%';
+    document.getElementById('next-btn').style.display = 'inline-flex';
+    // Auto-advance to next question after 2.5s
+    setTimeout(() => nextQuestion(), 2500);
+}
+
+function loadAdaptiveQuestion(q) {
+    answered = false;
+    selectedAnswer = null;
+
+    const exhibitWrap = document.getElementById('exhibit-wrap');
+    const exhibitImg = document.getElementById('exhibit-img');
+    if (q.image) {
+        exhibitImg.src = '/static/' + q.image;
+        exhibitWrap.style.display = 'block';
+    } else {
+        exhibitImg.removeAttribute('src');
+        exhibitWrap.style.display = 'none';
+    }
+
+    document.getElementById('question-text').textContent = q.question;
+    const topicEl = document.querySelector('.topic-tag');
+    if (topicEl) topicEl.textContent = q.topic_label || q.topic;
+    const diffEl = document.querySelector('.difficulty-tag');
+    if (diffEl) {
+        diffEl.textContent = q.difficulty_label || 'medium';
+        diffEl.className = 'difficulty-tag difficulty-' + (q.difficulty_label || 'medium');
+    }
+
+    document.querySelectorAll('.ccna-option').forEach((el, i) => {
+        const l = ['A','B','C','D'][i];
+        el.dataset.letter = l;
+        el.className = 'ccna-option';
+        el.disabled = false;
+        el.onclick = () => selectOption(l);
+        el.querySelector('.option-letter').textContent = l;
+        el.querySelector('.option-text').textContent = q.options[l];
+    });
+
+    document.getElementById('feedback-box').style.display = 'none';
+    document.getElementById('reteach-box').style.display = 'none';
+    document.getElementById('next-btn').style.display = 'none';
+    document.getElementById('submit-btn').disabled = true;
+}
+
+async function nextQuestion() {
+    const res = await fetch('/ccna/adaptive/next', {method: 'POST', credentials: 'same-origin'});
+    const data = await res.json();
+    if (!data.question) {
+        alert('No more unique questions in this topic. Starting fresh pool.');
+        location.href = '/ccna/adaptive?new=1';
+        return;
+    }
+    loadAdaptiveQuestion(data.question);
+    if (data.stats) {
+        document.getElementById('stat-unique').textContent = data.stats.unique_questions;
+        document.getElementById('stat-accuracy').textContent = data.stats.accuracy + '%';
+        document.getElementById('stat-level').textContent = data.stats.level_label;
+        document.getElementById('stat-streak').textContent = data.stats.streak;
+    }
+}
+
+async function endSession() {
+    if (!confirm("{{ t.ccna_end_confirm or 'Save this session to leaderboard and start fresh?' }}")) return;
+    if (quizTimer) quizTimer.stop();
+    const res = await fetch('/ccna/adaptive/end', {method: 'POST', credentials: 'same-origin'});
+    const data = await res.json();
+    if (data.success) {
+        window.location.href = data.redirect || '/ccna/leaderboard';
+    } else {
+        alert(data.error || 'Could not save session.');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    quizTimer = initCcnaTimer({
+        timerType: 'stopwatch',
+        startedAt: {{ timer_started_at or 'Math.floor(Date.now()/1000)' }},
+        limitSec: null,
+    });
+});
+</script>
+
+{% endblock %}

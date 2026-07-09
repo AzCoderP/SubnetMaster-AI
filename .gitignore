@@ -1,0 +1,98 @@
+# SubnetMaster AI — .gitignore (Security First)
+# NEVER commit secrets, local data, or generated exports.
+
+# === CRITICAL SECURITY (API keys, tokens, secrets) ===
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+*.pyc
+
+# === Virtual Environments ===
+venv/
+.venv/
+env/
+ENV/
+ENV.bak/
+
+# === Logs / runtime ===
+*.log
+logs/
+server_output.log
+server_error.log
+current_run.log
+current_run.err
+run_test.log
+run_test.log.err
+
+# === Generated exports (may contain network designs) ===
+exports/
+*.zip
+*.tar.gz
+SubnetMaster_*.xlsx
+SubnetMaster_*.pdf
+cisco_config.txt
+test_generated.*
+tmp_*.xml
+tmp_*.pkt
+
+# === Local runtime / personal data (do not publish) ===
+data/soc/*.json
+data/shares/
+data/global_leaderboard.json
+data/open_candidates.json
+data/my_notes.json
+data/ipam*.json
+!data/soc/.gitkeep
+!data/shares/.gitkeep
+
+# === Packet Tracer labs (may contain internal configs) ===
+*.pkt
+*.pka
+
+# === Backups / local tooling ===
+_ui_backup_pre_redesign/
+.claude/
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.bak
+
+# === OS ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Node (if any) ===
+node_modules/
+
+# Nested third-party checkouts
+vendor/
+

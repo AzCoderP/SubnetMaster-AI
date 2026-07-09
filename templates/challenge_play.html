@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+{% block title %}{{ challenge.title }} — SubnetMaster AI{% endblock %}
+{% block content %}
+
+<div class="challenge-play-header" style="--challenge-color: {{ challenge.color }}">
+    <a href="/challenges" class="back-link"><i class="fas fa-arrow-left"></i> {{ t.challenges_back or 'All Challenges' }}</a>
+    <div class="challenge-play-title">
+        <div class="challenge-icon large">
+            <i class="fas {{ challenge.icon }}"></i>
+        </div>
+        <div>
+            <span class="difficulty-badge difficulty-{{ challenge.difficulty }}">{{ challenge.difficulty }}</span>
+            <h1>{{ challenge.title }}</h1>
+            <p>{{ challenge.description }}</p>
+        </div>
+    </div>
+    <div class="challenge-play-stats">
+        <div class="cps-item">
+            <span class="cps-label">{{ t.base_network }}</span>
+            <code>{{ challenge.base_network }}</code>
+        </div>
+        <div class="cps-item">
+            <span class="cps-label">{{ t.challenges_tasks or 'Tasks' }}</span>
+            <strong>{{ tasks|length }}</strong>
+        </div>
+        <div class="cps-item">
+            <span class="cps-label">{{ t.challenges_max_score or 'Max Score' }}</span>
+            <strong>{{ challenge.total_points }} pts</strong>
+        </div>
+        {% if progress.best_score %}
+        <div class="cps-item">
+            <span class="cps-label">{{ t.challenges_best or 'Best' }}</span>
+            <strong class="text-success">{{ progress.best_score }} pts</strong>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="challenge-play-grid">
+    <div class="challenge-main">
+        <div class="card">
+            <h2 class="card-title"><i class="fas fa-list-check"></i> {{ t.challenges_task_list or 'Task Checklist' }}</h2>
+            <ul class="task-checklist" id="task-checklist">
+                {% for task in tasks %}
+                <li class="task-item" data-task-id="{{ task.id }}">
+                    <div class="task-status" id="status-{{ task.id }}">
+                        <i class="fas fa-circle"></i>
+                    </div>
+                    <div class="task-body">
+                        <div class="task-header">
+                            <strong>{{ task.title }}</strong>
+                            <span class="task-points">{{ task.points }} pts</span>
+                        </div>
+                        <p>{{ task.description }}</p>
+                        {% if task.requires_form %}
+                        <div class="task-form-fields" data-task="{{ task.id }}">
+                            {% if task.check == 'vlsm_answer' %}
+                            <div class="form-row-inline">
+                                <input type="text" name="{{ task.id }}_network" placeholder="Network ID (e.g. 192.168.10.0)" class="task-input">
+                                <input type="text" name="{{ task.id }}_prefix" placeholder="/prefix" class="task-input task-input-sm">
+                            </div>
+                            {% elif task.check == 'vlsm_prefixes' %}
+                            {% for r in expected_results if r.department in task.departments %}
+                            <div class="form-row-inline">
+                                <label>{{ r.department }} /prefix:</label>
+                                <input type="text" name="{{ task.id }}_{{ r.department }}_prefix" placeholder="/prefix" class="task-input task-input-sm">
+                            </div>
+                            {% endfor %}
+                            {% elif task.check == 'vlsm_all_prefixes' %}
+                            {% for r in expected_results %}
+                            <div class="form-row-inline">
+                                <label>{{ r.department }}:</label>
+                                <input type="text" name="{{ task.id }}_{{ r.department }}_prefix" placeholder="/prefix" class="task-input task-input-sm">
+                            </div>
+                            {% endfor %}
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card subnet-hint-card">
+            <h2 class="card-title"><i class="fas fa-lightbulb"></i> {{ t.challenges_subnet_plan or 'Expected Subnet Plan' }}</h2>
+            <p class="hint-note">{{ t.challenges_subnet_hint or 'Use this VLSM plan when configuring Packet Tracer. Answers are checked automatically.' }}</p>
+            <div class="table-wrap">
+                <table class="hint-table">
+                    <thead>
+                        <tr>
+                            <th>{{ t.department }}</th>
+                            <th>{{ t.network_id }}</th>
+                            <th>{{ t.prefix }}</th>
+                            <th>{{ t.gateway }}</th>
+                            <th>{{ t.required_usable }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in expected_results %}
+                        <tr>
+                            <td><strong>{{ r.department }}</strong></td>
+                            <td><code>{{ r.network_id }}</code></td>
+                            <td><code>/{{ r.prefix }}</code></td>
+                            <td><code>{{ r.gateway }}</code></td>
+                            <td>{{ r.required }}/{{ r.usable }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="challenge-sidebar">
+        <div class="card action-card">
+            <h2 class="card-title"><i class="fas fa-download"></i> {{ t.challenges_get_lab or 'Get Lab File' }}</h2>
+            <p>{{ t.challenges_starter_desc or 'Download unconfigured starter topology. Open in Cisco Packet Tracer 9.x.' }}</p>
+            <a href="/challenges/{{ challenge.id }}/starter-pkt" class="btn-primary btn-block">
+                <i class="fas fa-file-download"></i> {{ t.challenges_download_pkt or 'Download Starter .pkt' }}
+            </a>
+        </div>
+
+        <div class="card action-card">
+            <h2 class="card-title"><i class="fas fa-chalkboard-user"></i> {{ t.teacher_title or 'Teacher Mode' }}</h2>
+            <p>{{ t.teacher_subtitle or 'Find mistakes with visual feedback and correct CLI fixes.' }}</p>
+            <a href="/teacher?challenge={{ challenge.id }}" class="btn-secondary btn-block">
+                <i class="fas fa-magnifying-glass-chart"></i> {{ t.teacher_analyze or 'Run Teacher Analysis' }}
+            </a>
+        </div>
+
+        <div class="card action-card grade-card">
+            <h2 class="card-title"><i class="fas fa-upload"></i> {{ t.challenges_submit or 'Submit for Grading' }}</h2>
+            <p>{{ t.challenges_submit_desc or 'Save your lab in Packet Tracer, then upload the .pkt file here.' }}</p>
+            <form id="grade-form" enctype="multipart/form-data">
+                <div class="file-drop-zone" id="drop-zone">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>{{ t.challenges_drop_pkt or 'Drop .pkt file or click to browse' }}</span>
+                    <input type="file" name="pkt_file" id="pkt-file" accept=".pkt" hidden>
+                </div>
+                <div id="file-name" class="file-name-display"></div>
+                <button type="submit" class="btn-primary btn-block grade-btn" id="grade-btn">
+                    <i class="fas fa-check-double"></i> {{ t.challenges_grade or 'Grade My Lab' }}
+                </button>
+            </form>
+        </div>
+
+        <div class="card score-card" id="score-card" style="display:none">
+            <h2 class="card-title"><i class="fas fa-chart-simple"></i> {{ t.challenges_results or 'Results' }}</h2>
+            <div id="perfect-banner" class="perfect-banner" style="display:none"><i class="fas fa-crown"></i> {{ t.share_perfect or 'PERFECT SCORE!' }}</div>
+            <div class="score-ring" id="score-ring">
+                <span class="score-value" id="round-score">0</span>
+                <span class="score-max">/ <span id="max-score">{{ challenge.total_points }}</span></span>
+            </div>
+            <div id="grade-details" class="grade-details"></div>
+            <div class="total-points-display">
+                <i class="fas fa-star"></i>
+                {{ t.nav_your_score or 'Total Points' }}: <strong id="total-points">{{ challenge_points }}</strong>
+            </div>
+            <a id="quick-share-link" class="quick-share-link" href="#" target="_blank" style="display:none">
+                <i class="fas fa-share-nodes"></i> {{ t.share_view_link or 'View share page' }}
+            </a>
+        </div>
+    </div>
+</div>
+
+<div id="pt-share-wrap" style="display:none">
+{% set share_type = 'pt_challenge' %}
+{% include "share_panel.html" %}
+</div>
+
+<script src="{{ url_for('static', filename='share_card.js') }}"></script>
+<script>
+let lastGradeData = null;
+let lastShareUrl = '';
+
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('pkt-file');
+const fileNameDisplay = document.getElementById('file-name');
+const gradeForm = document.getElementById('grade-form');
+const gradeBtn = document.getElementById('grade-btn');
+
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        showFileName(e.dataTransfer.files[0].name);
+    }
+});
+fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) showFileName(fileInput.files[0].name);
+});
+
+function showFileName(name) {
+    fileNameDisplay.innerHTML = `<i class="fas fa-file"></i> ${name}`;
+}
+
+gradeForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    gradeBtn.disabled = true;
+    gradeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Grading...';
+
+    const formData = new FormData();
+    if (fileInput.files[0]) formData.append('pkt_file', fileInput.files[0]);
+
+    document.querySelectorAll('.task-input').forEach(input => {
+        if (input.name) formData.append(input.name, input.value);
+    });
+
+    try {
+        const res = await fetch('/challenges/{{ challenge.id }}/grade', {
+            method: 'POST',
+            body: formData,
+        });
+        const data = await res.json();
+
+        if (!data.success) {
+            alert(data.error || 'Grading failed');
+            if (data.partial) showResults(data.partial);
+            return;
+        }
+        showResults(data);
+    } catch (err) {
+        alert('Network error: ' + err.message);
+    } finally {
+        gradeBtn.disabled = false;
+        gradeBtn.innerHTML = '<i class="fas fa-check-double"></i> {{ t.challenges_grade or "Grade My Lab" }}';
+    }
+});
+
+function showResults(data) {
+    lastGradeData = data;
+    lastShareUrl = data.share_url || '';
+
+    document.getElementById('score-card').style.display = 'block';
+    document.getElementById('round-score').textContent = data.round_score || 0;
+    document.getElementById('max-score').textContent = data.max_score || {{ challenge.total_points }};
+    document.getElementById('total-points').textContent = data.total_points || 0;
+    if (window.updateNavScore) updateNavScore(data.total_points || 0);
+
+    const perfect = (data.round_score || 0) >= (data.max_score || 1);
+    const perfectEl = document.getElementById('perfect-banner');
+    if (perfectEl) perfectEl.style.display = perfect ? 'block' : 'none';
+
+    const quickLink = document.getElementById('quick-share-link');
+    if (quickLink && lastShareUrl) {
+        quickLink.href = lastShareUrl;
+        quickLink.style.display = 'inline-flex';
+    }
+
+    const shareWrap = document.getElementById('pt-share-wrap');
+    if (shareWrap) {
+        shareWrap.style.display = 'block';
+        preloadPtShare();
+        shareWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    const details = document.getElementById('grade-details');
+    let html = '';
+    for (const t of (data.task_results || [])) {
+        const cls = t.passed ? 'grade-pass' : 'grade-fail';
+        const icon = t.passed ? 'check-circle' : 'times-circle';
+        html += `<div class="grade-row ${cls}">
+            <i class="fas fa-${icon}"></i>
+            <div>
+                <strong>${t.title}</strong> (+${t.earned}/${t.max_points})
+                <small>${t.message}</small>
+            </div>
+        </div>`;
+
+        const statusEl = document.getElementById('status-' + t.task_id);
+        if (statusEl) {
+            statusEl.className = 'task-status ' + (t.passed ? 'passed' : 'failed');
+            statusEl.innerHTML = t.passed
+                ? '<i class="fas fa-check-circle"></i>'
+                : '<i class="fas fa-times-circle"></i>';
+        }
+    }
+    details.innerHTML = html;
+
+    const pct = (data.round_score / (data.max_score || 1)) * 100;
+    document.getElementById('score-ring').style.setProperty('--score-pct', pct + '%');
+}
+
+function buildPtCardData(d) {
+    const passed = (d.task_results || []).filter(t => t.passed).length;
+    return {
+        type: 'pt_challenge',
+        player_name: {{ username|tojson }},
+        challenge_title: {{ challenge.title|tojson }},
+        difficulty: {{ challenge.difficulty|tojson }},
+        round_score: d.round_score || 0,
+        max_score: d.max_score || {{ challenge.total_points }},
+        tasks_passed: passed,
+        tasks_total: d.total_tasks || (d.task_results || []).length,
+        base_network: {{ challenge.base_network|tojson }},
+        perfect: (d.round_score || 0) >= (d.max_score || 1),
+    };
+}
+
+function preloadPtShare() {
+    const panel = document.getElementById('share-panel');
+    if (!panel || !lastShareUrl || !lastGradeData) return;
+    ShareCard.preloadShare(panel, lastShareUrl, buildPtCardData(lastGradeData));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    ShareCard.initSharePanel(document.getElementById('share-panel'), () => ({
+        type: 'pt_challenge',
+        payload: buildPtCardData(lastGradeData || {}),
+    }));
+});
+</script>
+
+{% endblock %}

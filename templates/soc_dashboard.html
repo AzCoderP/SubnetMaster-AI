@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}{{ t.soc_title or 'SOC Operations Center' }} — SubnetMaster AI{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='soc.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="soc-page">
+    <div class="soc-topbar">
+        <div class="soc-brand">
+            <div>
+                <span class="soc-live"><span class="soc-live-dot"></span> {{ t.soc_live or 'LIVE' }}</span>
+                <h1><i class="fas fa-shield-halved"></i> {{ t.soc_title or 'SOC Operations Center' }}</h1>
+            </div>
+        </div>
+        <div class="soc-actions">
+            <span class="soc-telegram-status missing" id="soc-tg-status">
+                <i class="fab fa-telegram"></i> Telegram disabled
+            </span>
+
+            <span class="soc-notifier-status" style="margin-left:12px; font-size:0.85rem;">
+                <i class="fas fa-bell"></i>
+                {% if notifier_channels %}
+                    Notifier: {% if notifier_channels.webhook_url %}webhook{% endif %}{% if notifier_channels.email %} email{% endif %} + app
+                {% else %}
+                    In-app only
+                {% endif %}
+            </span>
+
+            <button type="button" class="soc-btn" id="soc-notify-test-btn" style="margin-left:8px;">
+                <i class="fas fa-paper-plane"></i> Test Notifier
+            </button>
+            <a href="{{ url_for('soc_ndr_pdf') }}" class="soc-btn soc-btn-primary" target="_blank">
+                <i class="fas fa-file-pdf"></i> {{ t.soc_export_ndr or 'Export NDR Report' }}
+            </a>
+            <button type="button" class="soc-btn" id="soc-simulate-btn">
+                <i class="fas fa-bolt"></i> {{ t.soc_simulate or 'Simulate Alert' }}
+            </button>
+            <button type="button" class="soc-btn" id="soc-settings-btn">
+                <i class="fas fa-gear"></i> {{ t.soc_settings or 'Settings' }}
+            </button>
+        </div>
+    </div>
+
+    <p style="color:var(--soc-muted);font-size:0.85rem;margin:-8px 0 16px">
+        {{ t.soc_subtitle or 'SIEM-lite: alert ingestion, MITRE mapping, risk scoring, correlation, and SOAR playbooks.' }}
+    </p>
+    <div class="soc-lab-banner" style="margin:-4px 0 18px;padding:12px 14px;border-radius:10px;border:1px solid rgba(245,158,11,0.35);background:rgba(245,158,11,0.08);color:#fcd34d;font-size:0.86rem;line-height:1.45;">
+        <strong><i class="fas fa-flask"></i> LAB SOC — not a production SIEM.</strong>
+        Alerts are simulated or ingested from lab tools (e.g. Packet Tracer monitors).
+        Playbooks do <em>not</em> push live blocks to real firewalls.
+        For demos: keep a small clean alert set. Set <code>SOC_WEBHOOK_SECRET</code> before any public deploy.
+        {% if flask_debug %}
+        <button type="button" class="soc-btn" id="soc-reset-demo-btn" style="margin-left:10px;vertical-align:middle;">
+            <i class="fas fa-broom"></i> Reset clean demo (5 alerts)
+        </button>
+        {% endif %}
+    </div>
+
+    <div class="soc-kpi-row" id="soc-kpis"></div>
+
+    <div class="soc-analytics-row">
+        <div class="soc-panel soc-trend-panel">
+            <div class="soc-panel-head"><span><i class="fas fa-chart-column"></i> {{ t.soc_trend or 'Alert Trend (24h)' }}</span></div>
+            <div class="soc-panel-body soc-trend-body" id="soc-trend-chart"></div>
+        </div>
+        <div class="soc-panel">
+            <div class="soc-panel-head"><span><i class="fas fa-ranking-star"></i> {{ t.soc_top_risk or 'Top Risk Alerts' }}</span></div>
+            <div class="soc-panel-body" id="soc-top-risk" style="max-height:200px"></div>
+        </div>
+        <div class="soc-panel">
+            <div class="soc-panel-head"><span><i class="fas fa-chart-pie"></i> {{ t.soc_event_mix or 'Event Types' }}</span></div>
+            <div class="soc-panel-body" id="soc-event-mix" style="max-height:200px"></div>
+        </div>
+    </div>
+
+    <div class="soc-grid">
+        <div class="soc-panel">
+            <div class="soc-panel-head">
+                <span><i class="fas fa-bell"></i> {{ t.soc_alert_queue or 'Alert Queue' }}</span>
+            </div>
+            <div class="soc-filter-bar">
+                <input type="search" id="soc-search" class="soc-search-input" placeholder="{{ t.soc_search or 'Search alerts...' }}">
+                <select id="soc-filter-sev">
+                    <option value="">{{ t.soc_all_severity or 'All severity' }}</option>
+                    <option value="critical">Critical</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                </select>
+                <select id="soc-filter-status">
+                    <option value="">{{ t.soc_all_status or 'All status' }}</option>
+                    <option value="new">New</option>
+                    <option value="acknowledged">Acknowledged</option>
+                    <option value="investigating">Investigating</option>
+                </select>
+            </div>
+            <div class="soc-panel-body" id="soc-alert-list"></div>
+        </div>
+
+        <div class="soc-panel">
+            <div class="soc-panel-head">
+                <span><i class="fas fa-magnifying-glass"></i> {{ t.soc_investigation or 'Investigation' }}</span>
+            </div>
+            <div class="soc-panel-body" id="soc-detail">
+                <div class="soc-detail-empty">
+                    <i class="fas fa-arrow-left" style="opacity:0.4"></i><br>
+                    {{ t.soc_select_alert or 'Select an alert to investigate' }}
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="soc-panel" style="margin-bottom:12px">
+                <div class="soc-panel-head">
+                    <span><i class="fas fa-server"></i> {{ t.soc_assets or 'Asset Inventory' }}</span>
+                </div>
+                <div class="soc-panel-body" id="soc-assets" style="max-height:240px"></div>
+            </div>
+            <div class="soc-panel">
+                <div class="soc-panel-head">
+                    <span><i class="fas fa-fire"></i> {{ t.soc_incidents or 'Incidents' }}</span>
+                </div>
+                <div class="soc-panel-body" id="soc-incidents" style="max-height:200px"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="soc-pkt-scan-panel">
+        <div class="soc-panel-head" style="border-radius:12px 12px 0 0">
+            <span><i class="fas fa-file-shield"></i> {{ t.soc_pkt_scan_title or 'Packet Tracer Security Scan' }}</span>
+        </div>
+        <div class="soc-pkt-scan-body">
+            <p class="soc-pkt-scan-desc">{{ t.soc_pkt_scan_desc or 'Upload your .pkt lab — we check router/switch/PC security and push findings to SOC.' }}</p>
+            <form id="soc-pkt-scan-form" enctype="multipart/form-data">
+                <div class="soc-pkt-drop" id="soc-pkt-drop">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>{{ t.soc_pkt_drop or 'Drop .pkt file or click to browse' }}</span>
+                    <input type="file" name="pkt_file" id="soc-pkt-file" accept=".pkt" hidden>
+                </div>
+                <div id="soc-pkt-filename" class="soc-pkt-filename"></div>
+                <label class="soc-check soc-pkt-ingest">
+                    <input type="checkbox" name="ingest_alerts" id="soc-pkt-ingest" checked>
+                    {{ t.soc_pkt_ingest or 'Create SOC alerts for findings' }}
+                </label>
+                <button type="submit" class="soc-btn soc-btn-primary" id="soc-pkt-scan-btn">
+                    <i class="fas fa-radar"></i> {{ t.soc_pkt_scan_btn or 'Scan Network Security' }}
+                </button>
+            </form>
+            <div id="soc-pkt-results" class="soc-pkt-results" style="display:none"></div>
+            <div class="soc-scan-history-wrap">
+                <h4><i class="fas fa-clock-rotate-left"></i> {{ t.soc_scan_history or 'Scan History' }}</h4>
+                <div id="soc-scan-history"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="soc-webhook-box">
+        <strong><i class="fas fa-plug"></i> {{ t.soc_webhook_title or 'n8n / External Integration' }}</strong>
+        <p style="margin:6px 0 0;color:var(--soc-muted)">{{ t.soc_webhook_desc or 'POST JSON alerts to ingest into SOC:' }}</p>
+        <code>POST {{ request.url_root }}api/soc/alerts/ingest</code>
+        <code style="margin-top:6px">{"device": "BasOfisRouter", "ip": "10.10.99.6", "event": "PORT_SCAN", "status": "CRITICAL"}</code>
+        {% if webhook_secret_configured %}
+        <p style="margin-top:8px;color:var(--soc-muted)">{{ t.soc_webhook_auth or 'Header: X-SOC-Webhook-Secret (configured in .env)' }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="soc-modal-overlay" id="soc-settings-modal" style="display:none">
+    <div class="soc-modal">
+        <div class="soc-modal-head">
+            <h3><i class="fas fa-gear"></i> {{ t.soc_settings or 'SOC Settings' }}</h3>
+            <button type="button" class="soc-modal-close" id="soc-settings-close">&times;</button>
+        </div>
+        <form id="soc-settings-form" class="soc-modal-body">
+            <fieldset>
+                <legend>{{ t.soc_auto_notify or 'Auto Telegram Notify' }}</legend>
+                <label class="soc-check"><input type="checkbox" name="auto_notify_critical" {% if soc_settings.auto_notify_critical %}checked{% endif %}> Critical</label>
+                <label class="soc-check"><input type="checkbox" name="auto_notify_high" {% if soc_settings.auto_notify_high %}checked{% endif %}> High</label>
+                <label class="soc-check"><input type="checkbox" name="auto_notify_medium" {% if soc_settings.auto_notify_medium %}checked{% endif %}> Medium</label>
+            </fieldset>
+            <fieldset>
+                <legend>{{ t.soc_sla or 'SLA Targets (minutes)' }}</legend>
+                <label>Critical <input type="number" name="sla_critical_minutes" value="{{ soc_settings.sla_critical_minutes }}" min="1" max="1440"></label>
+                <label>High <input type="number" name="sla_high_minutes" value="{{ soc_settings.sla_high_minutes }}" min="1" max="1440"></label>
+                <label>Medium <input type="number" name="sla_medium_minutes" value="{{ soc_settings.sla_medium_minutes }}" min="1" max="1440"></label>
+            </fieldset>
+            <button type="submit" class="soc-btn soc-btn-primary">{{ t.soc_save_settings or 'Save Settings' }}</button>
+        </form>
+    </div>
+</div>
+
+<script>
+window.SOC_I18N = {
+    telegram_sent: {{ (t.soc_telegram_sent or 'Telegram message sent!')|tojson }},
+    telegram_failed: {{ (t.soc_telegram_failed or 'Telegram failed')|tojson }},
+    settings_saved: {{ (t.soc_settings_saved or 'Settings saved')|tojson }},
+    sla_breach: {{ (t.soc_sla_breach or 'SLA BREACH')|tojson }},
+    lang: {{ lang|tojson }},
+    pkt_scanning: {{ (t.soc_pkt_scanning or 'Scanning...')|tojson }},
+    pkt_devices: {{ (t.soc_pkt_devices or 'Devices')|tojson }},
+    pkt_findings: {{ (t.soc_pkt_findings or 'Findings')|tojson }},
+    pkt_soc_created: {{ (t.soc_pkt_soc_created or 'SOC alerts created')|tojson }},
+    export_pdf: {{ (t.soc_export_scan_pdf or 'Export PDF')|tojson }},
+    export_script: {{ (t.soc_export_hardening or 'Hardening Script')|tojson }},
+    red_team: {{ (t.soc_red_team or 'Simulate Red Team')|tojson }},
+    red_team_done: {{ (t.soc_red_team_done or 'Red team alerts created')|tojson }},
+    score_improved: {{ (t.soc_score_improved or 'vs previous')|tojson }},
+};
+</script>
+<script src="{{ url_for('static', filename='soc_dashboard.js') }}"></script>
+{% endblock %}

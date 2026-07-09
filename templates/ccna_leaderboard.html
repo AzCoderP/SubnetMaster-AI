@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}{{ t.ccna_leaderboard or 'CCNA Leaderboard' }} — SubnetMaster AI{% endblock %}
+{% block content %}
+
+<div class="ccna-quiz-header">
+    <a href="/ccna" class="back-link"><i class="fas fa-arrow-left"></i> {{ t.ccna_exam_prep or 'CCNA Academy' }}</a>
+    <h1 class="page-title-inline"><i class="fas fa-ranking-star"></i> {{ t.ccna_leaderboard or 'Leaderboard' }}</h1>
+</div>
+
+<p class="leaderboard-subtitle">{{ t.ccna_leaderboard_desc or 'Ranked by score (highest first), then fastest time.' }}</p>
+
+<div class="card username-hint-card">
+    <p><i class="fas fa-user"></i> {{ t.username_leaderboard_hint or 'Set your username in the top nav — your name appears on all scores and share cards.' }}
+    <strong>{{ username }}</strong></p>
+</div>
+
+{% if global_board %}
+<div class="card global-leaderboard-card">
+    <h2 class="card-title"><i class="fas fa-users"></i> {{ t.global_leaderboard or 'Global Scoreboard' }} — {{ t.username_who_scored or 'Who scored what' }}</h2>
+    <div class="ccna-leaderboard-table global-lb">
+        <div class="ccna-lb-header">
+            <span>#</span>
+            <span>{{ t.username or 'Username' }}</span>
+            <span>{{ t.ccna_score or 'Score' }}</span>
+            <span>{{ t.ccna_time or 'Time' }}</span>
+            <span>{{ t.ccna_mode or 'Mode' }}</span>
+        </div>
+        {% for entry in global_board %}
+        <div class="ccna-lb-row {% if entry.rank == 1 %}lb-gold{% elif entry.rank == 2 %}lb-silver{% elif entry.rank == 3 %}lb-bronze{% endif %} {% if entry.username == username %}is-you{% endif %}">
+            <span class="lb-rank">{% if entry.rank <= 3 %}<i class="fas fa-medal"></i>{% endif %} {{ entry.rank }}</span>
+            <span class="lb-user"><i class="fas fa-user-graduate"></i> {{ entry.username }}{% if entry.username == username %} <em class="you-tag">{{ t.username_you or 'you' }}</em>{% endif %}</span>
+            <span class="lb-score">
+                <span class="ccna-grade grade-{{ entry.grade }}">{{ entry.grade }}</span>
+                {{ entry.score_pct }}% ({{ entry.correct }}/{{ entry.total }})
+            </span>
+            <span class="lb-time"><i class="fas fa-stopwatch"></i> {{ entry.elapsed_display or '—' }}</span>
+            <span class="lb-mode">{{ entry.mode|capitalize }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="leaderboard-filters">
+    <a href="/ccna/leaderboard" class="filter-pill {% if not mode_filter %}active{% endif %}">{{ t.ccna_all_modes or 'All' }}</a>
+    <a href="/ccna/leaderboard?mode=exam" class="filter-pill {% if mode_filter == 'exam' %}active{% endif %}">{{ t.ccna_exam or 'Exam' }}</a>
+    <a href="/ccna/leaderboard?mode=practice" class="filter-pill {% if mode_filter == 'practice' %}active{% endif %}">{{ t.ccna_practice or 'Practice' }}</a>
+    <a href="/ccna/leaderboard?mode=adaptive" class="filter-pill {% if mode_filter == 'adaptive' %}active{% endif %}">{{ t.ccna_adaptive or 'Adaptive' }}</a>
+</div>
+
+{% if recent_shares %}
+<div class="card community-shares-card">
+    <h2 class="card-title"><i class="fas fa-share-nodes"></i> {{ t.share_community_ccna or 'Shared Quiz Results' }}</h2>
+    <p class="share-community-desc">{{ t.share_community_ccna_desc or 'Tap a score to view and try to beat it.' }}</p>
+    <div class="community-shares-grid">
+        {% for s in recent_shares %}
+        {% set p = s.payload %}
+        <a href="/share/{{ s.id }}" class="community-share-card ccna-share-card">
+            <div class="cs-header">
+                <span class="mode-pill">{{ p.mode|capitalize }}</span>
+                <span class="ccna-grade grade-{{ p.grade }}">{{ p.grade }}</span>
+            </div>
+            <div class="cs-score">{{ p.score_pct }}<span>%</span></div>
+            <div class="cs-meta">
+                <span>{{ s.player_name }}</span>
+                {% if p.elapsed_display %}<span>{{ p.elapsed_display }}</span>{% endif %}
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if analytics.total_attempts > 0 %}
+<div class="card analytics-summary-card">
+    <h2 class="card-title"><i class="fas fa-chart-line"></i> {{ t.ccna_progress or 'Your Progress' }}</h2>
+    <div class="analytics-stats-row">
+        <div class="analytics-stat">
+            <span class="analytics-stat-value">{{ analytics.total_attempts }}</span>
+            <span class="analytics-stat-label">{{ t.ccna_tries or 'Tries' }}</span>
+        </div>
+        <div class="analytics-stat">
+            <span class="analytics-stat-value">{{ analytics.avg_score }}%</span>
+            <span class="analytics-stat-label">{{ t.ccna_avg_score or 'Avg Score' }}</span>
+        </div>
+        <div class="analytics-stat">
+            <span class="analytics-stat-value">{{ analytics.avg_elapsed_display }}</span>
+            <span class="analytics-stat-label">{{ t.ccna_avg_time or 'Avg Time' }}</span>
+        </div>
+        {% if analytics.best_attempt %}
+        <div class="analytics-stat highlight">
+            <span class="analytics-stat-value">{{ analytics.best_attempt.score_pct }}%</span>
+            <span class="analytics-stat-label">{{ t.ccna_best_run or 'Best Run' }} · {{ analytics.best_attempt.elapsed_display }}</span>
+        </div>
+        {% endif %}
+        <div class="analytics-stat trend-{{ analytics.trend }}">
+            <span class="analytics-stat-value">
+                {% if analytics.trend == 'improving' %}<i class="fas fa-arrow-trend-up"></i>
+                {% elif analytics.trend == 'declining' %}<i class="fas fa-arrow-trend-down"></i>
+                {% else %}<i class="fas fa-minus"></i>{% endif %}
+            </span>
+            <span class="analytics-stat-label">{{ t['ccna_trend_' + analytics.trend] or analytics.trend|capitalize }}</span>
+        </div>
+    </div>
+
+    {% if analytics.vs_last and analytics.vs_last.verdict != 'first' %}
+    <div class="vs-last-banner verdict-{{ analytics.vs_last.verdict }}">
+        <strong>{{ t.ccna_vs_last or 'vs last try' }}:</strong>
+        {% if analytics.vs_last.score_delta > 0 %}
+        <span class="delta-good">+{{ analytics.vs_last.score_delta }}% {{ t.ccna_score or 'score' }}</span>
+        {% elif analytics.vs_last.score_delta < 0 %}
+        <span class="delta-bad">{{ analytics.vs_last.score_delta }}% {{ t.ccna_score or 'score' }}</span>
+        {% else %}
+        <span class="delta-same">{{ t.ccna_same_score or 'same score' }}</span>
+        {% endif %}
+        ·
+        {% if analytics.vs_last.time_better %}
+        <span class="delta-good">{{ analytics.vs_last.time_delta_display }} {{ t.ccna_faster or 'faster' }}</span>
+        {% elif analytics.vs_last.time_delta_sec > 0 %}
+        <span class="delta-bad">{{ analytics.vs_last.time_delta_display }} {{ t.ccna_slower or 'slower' }}</span>
+        {% else %}
+        <span class="delta-same">{{ t.ccna_same_time or 'same time' }}</span>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<div class="card leaderboard-card">
+    <h2 class="card-title"><i class="fas fa-trophy"></i> {{ t.ccna_rankings or 'Rankings' }}</h2>
+    <div class="ccna-leaderboard-table">
+        <div class="ccna-lb-header">
+            <span>#</span>
+            <span>{{ t.username or 'User' }}</span>
+            <span>{{ t.ccna_score or 'Score' }}</span>
+            <span>{{ t.ccna_time or 'Time' }}</span>
+            <span>{{ t.ccna_mode or 'Mode' }}</span>
+            <span>{{ t.ccna_vs_prev or 'vs Prev' }}</span>
+        </div>
+        {% for entry in leaderboard %}
+        <div class="ccna-lb-row {% if entry.rank == 1 %}lb-gold{% elif entry.rank == 2 %}lb-silver{% elif entry.rank == 3 %}lb-bronze{% endif %}">
+            <span class="lb-rank">{% if entry.rank <= 3 %}<i class="fas fa-medal"></i>{% endif %} {{ entry.rank }}</span>
+            <span class="lb-user">{{ entry.username or username }}</span>
+            <span class="lb-score">
+                <span class="ccna-grade grade-{{ entry.grade }}">{{ entry.grade }}</span>
+                {{ entry.correct }}/{{ entry.total }} ({{ entry.score_pct }}%)
+            </span>
+            <span class="lb-time"><i class="fas fa-stopwatch"></i> {{ entry.elapsed_display }}</span>
+            <span class="lb-mode">{{ entry.mode|capitalize }}{% if entry.topic %} · {{ entry.topic }}{% endif %}</span>
+            <span class="lb-vs verdict-{{ entry.vs_previous.verdict if entry.vs_previous else 'first' }}">
+                {% if entry.vs_previous and entry.vs_previous.verdict != 'first' %}
+                    {% if entry.vs_previous.score_delta > 0 %}+{{ entry.vs_previous.score_delta }}%{% elif entry.vs_previous.score_delta < 0 %}{{ entry.vs_previous.score_delta }}%{% else %}0%{% endif %}
+                    /
+                    {% if entry.vs_previous.time_better %}−{{ entry.vs_previous.time_delta_display }}{% elif entry.vs_previous.time_delta_sec > 0 %}+{{ entry.vs_previous.time_delta_display }}{% else %}0{% endif %}
+                {% else %}—{% endif %}
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="card-title"><i class="fas fa-list-ol"></i> {{ t.ccna_attempt_history or 'Every Try — Score & Time Analysis' }}</h2>
+    <div class="attempt-timeline">
+        {% for a in analytics.attempts %}
+        <div class="attempt-timeline-row verdict-{{ a.vs_previous.verdict }}">
+            <div class="attempt-num">#{{ loop.revindex }}</div>
+            <div class="attempt-bars">
+                <div class="attempt-bar-row">
+                    <span class="bar-label">{{ t.ccna_score or 'Score' }}</span>
+                    <div class="attempt-bar score-bar">
+                        <div class="attempt-bar-fill" style="width: {{ a.score_pct }}%"></div>
+                    </div>
+                    <span class="bar-value">{{ a.score_pct }}%</span>
+                </div>
+                <div class="attempt-bar-row">
+                    <span class="bar-label">{{ t.ccna_time or 'Time' }}</span>
+                    <div class="attempt-bar time-bar">
+                        {% set max_time = analytics.attempts|map(attribute='elapsed_sec')|max or 1 %}
+                        <div class="attempt-bar-fill time-fill" style="width: {{ (a.elapsed_sec / max_time * 100)|round }}%"></div>
+                    </div>
+                    <span class="bar-value">{{ a.elapsed_display }}</span>
+                </div>
+            </div>
+            <div class="attempt-meta">
+                <span class="attempt-username"><i class="fas fa-user"></i> {{ a.username or username }}</span>
+                <span class="ccna-grade grade-{{ a.grade }}">{{ a.grade }}</span>
+                <span>{{ a.mode|capitalize }}</span>
+                {% if a.vs_previous.verdict == 'better' %}
+                <span class="verdict-badge good"><i class="fas fa-arrow-up"></i> {{ t.ccna_better or 'Better' }}</span>
+                {% elif a.vs_previous.verdict == 'worse' %}
+                <span class="verdict-badge bad"><i class="fas fa-arrow-down"></i> {{ t.ccna_worse or 'Worse' }}</span>
+                {% elif a.vs_previous.verdict == 'same' %}
+                <span class="verdict-badge same"><i class="fas fa-equals"></i> {{ t.ccna_same or 'Same' }}</span>
+                {% else %}
+                <span class="verdict-badge first">{{ t.ccna_first_try or 'First' }}</span>
+                {% endif %}
+                {% if a.vs_previous.verdict != 'first' %}
+                <small class="attempt-delta">
+                    {% if a.vs_previous.score_delta > 0 %}+{{ a.vs_previous.score_delta }}%{% elif a.vs_previous.score_delta < 0 %}{{ a.vs_previous.score_delta }}%{% endif %}
+                    {% if a.vs_previous.time_better %} · −{{ a.vs_previous.time_delta_display }}{% elif a.vs_previous.time_delta_sec > 0 %} · +{{ a.vs_previous.time_delta_display }}{% endif %}
+                </small>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% else %}
+<div class="card empty-leaderboard">
+    <p><i class="fas fa-info-circle"></i> {{ t.ccna_no_attempts or 'No attempts yet. Complete a quiz or adaptive session to appear on the leaderboard.' }}</p>
+    <div class="actions">
+        <a href="/ccna" class="btn-primary"><i class="fas fa-play"></i> {{ t.ccna_start_practice or 'Start Practice' }}</a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

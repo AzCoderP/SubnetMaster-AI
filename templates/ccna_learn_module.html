@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ module.title }} — CCNA Academy{% endblock %}
+{% block content %}
+
+<a href="/ccna/learn" class="back-link"><i class="fas fa-arrow-left"></i> {{ t.ccna_learn_title or 'CCNA Academy' }}</a>
+
+<div class="module-header" style="--module-color:{{ module.color }}">
+    <i class="fas {{ module.icon }}"></i>
+    <div>
+        <h1>{{ module.title }}</h1>
+        <p>{{ module.description }}</p>
+        <small>{{ module.itn_ref }} · {{ module.exam_weight }} exam weight</small>
+    </div>
+</div>
+
+<div class="learn-grid">
+    <div class="learn-main">
+        {% for step in module.steps %}
+        <div class="card lesson-card {% if step.id in completed_steps %}lesson-done{% endif %}" id="step-{{ step.id }}">
+            <div class="lesson-header">
+                <span class="lesson-num">{{ loop.index }}</span>
+                <h2>{{ step.title }}</h2>
+                {% if step.id in completed_steps %}
+                <span class="lesson-done-badge"><i class="fas fa-check"></i></span>
+                {% else %}
+                <button class="btn-secondary btn-sm" onclick="markDone('{{ module.id }}','{{ step.id }}')">{{ t.ccna_mark_done or 'Mark done' }}</button>
+                {% endif %}
+            </div>
+            <p class="lesson-summary">{{ step.summary }}</p>
+            <div class="lesson-content">{{ step.content | replace('\n', '<br>') | safe }}</div>
+            <div class="lesson-key-points">
+                <strong>{{ t.ccna_key_points or 'Key Points' }}:</strong>
+                <ul>{% for kp in step.key_points %}<li>{{ kp }}</li>{% endfor %}</ul>
+            </div>
+            <div class="exam-trick-box">
+                <i class="fas fa-lightbulb"></i>
+                <strong>{{ t.ccna_exam_trick or 'Exam Trick' }}:</strong> {{ step.exam_trick }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="learn-sidebar">
+        <div class="card">
+            <h3 class="card-title"><i class="fas fa-flask"></i> {{ t.ccna_linked_labs or 'Linked Labs' }}</h3>
+            {% for lab in module_labs %}
+            <div class="linked-lab">
+                <strong>{{ lab.title }}</strong>
+                <span class="difficulty-badge difficulty-{{ lab.difficulty }}">{{ lab.difficulty }}</span>
+                <p>{{ lab.description }}</p>
+                {% if lab.challenge_link %}
+                <a href="{{ lab.challenge_link }}" class="btn-secondary btn-sm"><i class="fas fa-trophy"></i> Challenge</a>
+                {% endif %}
+                {% if lab.itexam_url %}
+                <a href="{{ lab.itexam_url }}" target="_blank" rel="noopener" class="btn-secondary btn-sm"><i class="fas fa-external-link-alt"></i> Guide</a>
+                {% endif %}
+            </div>
+            {% else %}
+            <p class="text-muted">{{ t.ccna_no_labs or 'No labs for this module yet.' }}</p>
+            {% endfor %}
+        </div>
+        <div class="card">
+            <h3 class="card-title"><i class="fas fa-brain"></i> {{ t.ccna_practice_topic or 'Practice This Topic' }}</h3>
+            <form action="/ccna/start" method="POST">
+                <input type="hidden" name="mode" value="topic">
+                <input type="hidden" name="topic" value="{{ module.quiz_topic }}">
+                <button type="submit" class="btn-primary btn-block">{{ t.ccna_quiz_topic or 'Quiz on' }} {{ module.title }}</button>
+            </form>
+            <a href="/ccna/adaptive?topic={{ module.quiz_topic }}" class="btn-secondary btn-block" style="margin-top:8px">{{ t.ccna_adaptive or 'Adaptive Mode' }}</a>
+        </div>
+    </div>
+</div>
+
+<script>
+async function markDone(moduleId, stepId) {
+    await fetch(`/ccna/learn/${moduleId}/complete/${stepId}`, {method:'POST'});
+    document.getElementById('step-' + stepId).classList.add('lesson-done');
+    location.reload();
+}
+</script>
+
+{% endblock %}

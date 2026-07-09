@@ -1,0 +1,44 @@
+{# Reusable share panel — pass share_type: ccna | pt_challenge #}
+<div class="share-panel card" id="share-panel" data-share-type="{{ share_type }}">
+    <div class="share-panel-header">
+        <h2 class="card-title"><i class="fas fa-share-nodes"></i> {{ t.share_title or 'Share Your Result' }}</h2>
+        <p class="share-subtitle">{{ t.share_subtitle or 'Challenge friends — download a card or copy your beat-me link.' }}</p>
+    </div>
+
+    <div class="share-panel-body">
+        <div class="share-preview-col">
+            <canvas class="share-canvas" width="540" height="540" aria-hidden="true"></canvas>
+            <p class="share-preview-hint">{{ t.share_card_hint or '1080×1080 image — perfect for Instagram & LinkedIn' }}</p>
+        </div>
+
+        <div class="share-actions-col">
+            <label class="share-name-label">{{ t.share_your_name or 'Your name on the card' }}</label>
+            <input type="text" class="share-name-input" maxlength="40" value="{{ username }}" placeholder="{{ t.share_name_placeholder or 'e.g. Cavid' }}">
+
+            <button type="button" class="btn-primary btn-block share-create-btn">
+                <i class="fas fa-link"></i> {{ t.share_create_link or 'Create Share Link' }}
+            </button>
+
+            <div class="share-link-row share-link-row-hidden">
+                <input type="text" class="share-link-input" readonly>
+                <button type="button" class="btn-secondary share-copy-link" title="Copy link"><i class="fas fa-copy"></i></button>
+            </div>
+
+            <div class="share-btn-grid">
+                <button type="button" class="btn-secondary share-download"><i class="fas fa-download"></i> {{ t.share_download or 'PNG' }}</button>
+                <button type="button" class="btn-secondary share-copy-text"><i class="fas fa-align-left"></i> {{ t.share_copy_text or 'Copy text' }}</button>
+            </div>
+
+            <div class="share-social-row">
+                <span class="share-social-label">{{ t.share_post or 'Post' }}:</span>
+                <button type="button" class="share-social-btn" data-share-social="twitter" title="X / Twitter"><i class="fab fa-x-twitter"></i></button>
+                <button type="button" class="share-social-btn" data-share-social="linkedin" title="LinkedIn"><i class="fab fa-linkedin"></i></button>
+                <button type="button" class="share-social-btn" data-share-social="whatsapp" title="WhatsApp"><i class="fab fa-whatsapp"></i></button>
+                <button type="button" class="share-social-btn" data-share-social="telegram" title="Telegram"><i class="fab fa-telegram"></i></button>
+            </div>
+
+            <p class="share-status"></p>
+            <p class="share-beat-cta"><i class="fas fa-bolt"></i> {{ t.share_beat_cta or 'Friends open your link → see your score → try to beat you' }}</p>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ t.ccna_learn_title or 'CCNA Academy' }} — SubnetMaster AI{% endblock %}
+{% block content %}
+
+<div class="hero-banner ccna-hero">
+    <span class="hero-badge"><i class="fas fa-road"></i> {{ t.ccna_learn_badge or 'Step-by-Step Path' }}</span>
+    <h1>{{ t.ccna_learn_title or 'CCNA Academy — Learn in Order' }}</h1>
+    <p>{{ t.ccna_learn_subtitle or 'Networking → Subnetting → Routing → VLANs. Each module has lessons, exam tricks, and linked labs.' }}</p>
+    <div class="curriculum-progress-wrap">
+        <div class="challenge-progress-bar"><div class="challenge-progress-fill" style="width:{{ progress.percent }}%"></div></div>
+        <span>{{ progress.completed_steps }}/{{ progress.total_steps }} {{ t.ccna_steps_done or 'steps completed' }} ({{ progress.percent }}%)</span>
+    </div>
+</div>
+
+<div class="curriculum-path">
+    {% for mod in modules %}
+    <a href="/ccna/learn/{{ mod.id }}" class="curriculum-module-card" style="--module-color:{{ mod.color }}">
+        <div class="curriculum-step-num">{{ mod.order }}</div>
+        <div class="curriculum-module-body">
+            <i class="fas {{ mod.icon }} curriculum-icon"></i>
+            <h2>{{ mod.title }}</h2>
+            <p>{{ mod.description }}</p>
+            <div class="curriculum-meta">
+                <span><i class="fas fa-list"></i> {{ mod.step_count }} {{ t.ccna_lessons or 'lessons' }}</span>
+                <span><i class="fas fa-weight-hanging"></i> {{ mod.exam_weight }}</span>
+                <span class="text-muted">{{ mod.itn_ref }}</span>
+            </div>
+        </div>
+        <i class="fas fa-chevron-right curriculum-arrow"></i>
+    </a>
+    {% if not loop.last %}<div class="curriculum-connector"><i class="fas fa-arrow-down"></i></div>{% endif %}
+    {% endfor %}
+</div>
+
+<div class="actions" style="margin-top:24px">
+    <a href="/ccna/adaptive" class="btn-primary"><i class="fas fa-brain"></i> {{ t.ccna_adaptive or 'Adaptive Quiz' }}</a>
+    <a href="/ccna/labs" class="btn-secondary"><i class="fas fa-flask"></i> {{ t.ccna_labs or 'Packet Tracer Labs' }}</a>
+    <a href="/ccna" class="btn-secondary"><i class="fas fa-graduation-cap"></i> {{ t.ccna_exam_prep or 'Exam Prep' }}</a>
+</div>
+
+{% endblock %}

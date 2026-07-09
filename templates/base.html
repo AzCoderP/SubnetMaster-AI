@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SubnetMaster AI - Design. Automate. Prove. Professional network design platform.">
+    <meta name="theme-color" content="#0061a4">
+    <title>{% block title %}SubnetMaster AI{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='topology.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='home_redesign.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+<nav class="main-nav sm-nav">
+    <a href="/" class="nav-brand">
+        <i class="fas fa-network-wired"></i>
+        <span>SubnetMaster<span class="brand-accent">AI</span></span>
+    </a>
+
+    <button class="nav-mobile-toggle" onclick="toggleMobileNav()" aria-label="Menu">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="nav-center" id="nav-center">
+        <!-- PILLAR 1: DESIGN -->
+        <div class="nav-menu-group">
+            <button class="nav-menu-trigger" onclick="toggleDropdown(this)">
+                <i class="fas fa-pencil-ruler"></i>
+                Design
+                <i class="fas fa-chevron-down nav-chevron"></i>
+            </button>
+            <div class="nav-dropdown nav-dropdown-wide">
+                <div class="nav-dropdown-label">Design</div>
+                <a href="/" class="nav-dropdown-item nav-dropdown-featured">
+                    <i class="fas fa-magic"></i>
+                    <div>
+                        <strong>{{ t.ai_designer }}</strong>
+                        <span>{{ t.nav_ai_design_desc or 'Natural language → VLSM plan' }}</span>
+                    </div>
+                </a>
+                <a href="/#manual-calc" class="nav-dropdown-item">
+                    <i class="fas fa-calculator"></i>
+                    <div>
+                        <strong>{{ t.nav_manual_vlsm or 'Manual VLSM' }}</strong>
+                        <span>{{ t.nav_manual_desc or 'Classic subnet calculator' }}</span>
+                    </div>
+                </a>
+                <a href="/#conflict-radar" class="nav-dropdown-item">
+                    <i class="fas fa-satellite-dish"></i>
+                    <div>
+                        <strong>{{ t.conflict_radar_title }}</strong>
+                        <span>{{ t.nav_radar_desc or 'Live overlap detection' }}</span>
+                    </div>
+                </a>
+                <a href="/topology" class="nav-dropdown-item">
+                    <i class="fas fa-project-diagram"></i>
+                    <div>
+                        <strong>{{ t.topology_map }}</strong>
+                        <span>{{ t.nav_topology_desc or 'Interactive subnet map' }}</span>
+                    </div>
+                </a>
+                <a href="/ipv6" class="nav-dropdown-item">
+                    <i class="fas fa-globe"></i>
+                    <div>
+                        <strong>IPv6 Planner</strong>
+                        <span>Prefix allocation &amp; configs</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- PILLAR 2: AUTOMATE -->
+        <div class="nav-menu-group">
+            <button class="nav-menu-trigger" onclick="toggleDropdown(this)">
+                <i class="fas fa-gears"></i>
+                Automate
+                <i class="fas fa-chevron-down nav-chevron"></i>
+            </button>
+            <div class="nav-dropdown nav-dropdown-wide">
+                <div class="nav-dropdown-label">Automate · Ops</div>
+                <a href="/ipam" class="nav-dropdown-item">
+                    <i class="fas fa-database"></i>
+                    <div>
+                        <strong>IPAM</strong>
+                        <span>Track &amp; manage allocated space</span>
+                    </div>
+                </a>
+                <a href="/soc" class="nav-dropdown-item nav-dropdown-featured">
+                    <i class="fas fa-shield-halved"></i>
+                    <div>
+                        <strong>{{ t.soc_title or 'SOC Operations' }}</strong>
+                        <span>{{ t.nav_soc_desc or 'SIEM-lite · Incidents · NDR' }}</span>
+                    </div>
+                    <span class="nav-badge-new">PRO</span>
+                </a>
+                <a href="/cloud" class="nav-dropdown-item">
+                    <i class="fas fa-cloud"></i>
+                    <div>
+                        <strong>{{ t.cloud_export or 'Cloud Export' }}</strong>
+                        <span>AWS · Azure · GCP</span>
+                    </div>
+                </a>
+                <a href="/teacher" class="nav-dropdown-item">
+                    <i class="fas fa-chalkboard-user"></i>
+                    <div>
+                        <strong>{{ t.teacher_title or 'Teacher Mode' }}</strong>
+                        <span>{{ t.nav_teacher_desc or 'PKT analyze · fix CLI' }}</span>
+                    </div>
+                </a>
+                <a href="/ai" class="nav-dropdown-item">
+                    <i class="fas fa-robot"></i>
+                    <div>
+                        <strong>{{ t.ai_panel }}</strong>
+                        <span>{{ t.nav_ai_chat_desc or 'Ask network questions' }}</span>
+                    </div>
+                </a>
+                {% if has_results %}
+                <a href="/result" class="nav-dropdown-item">
+                    <i class="fas fa-file-export"></i>
+                    <div>
+                        <strong>{{ t.view_results or 'Results & Exports' }}</strong>
+                        <span>Configs · PDF · PT packs</span>
+                    </div>
+                </a>
+                <a href="/result#ping-tester" class="nav-dropdown-item">
+                    <i class="fas fa-network-wired"></i>
+                    <div>
+                        <strong>{{ t.nav_ping or 'Live Ping Tester' }}</strong>
+                        <span>{{ t.nav_ping_desc or 'Test gateway reachability' }}</span>
+                    </div>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- PILLAR 3: PROVE -->
+        <div class="nav-menu-group">
+            <button class="nav-menu-trigger" onclick="toggleDropdown(this)">
+                <i class="fas fa-certificate"></i>
+                Prove
+                <i class="fas fa-chevron-down nav-chevron"></i>
+            </button>
+            <div class="nav-dropdown nav-dropdown-wide">
+                <div class="nav-dropdown-label">Prove · Skills</div>
+                <a href="/ccna" class="nav-dropdown-item nav-dropdown-featured">
+                    <i class="fas fa-graduation-cap"></i>
+                    <div>
+                        <strong>{{ t.ccna_academy_title or 'CCNA Academy' }}</strong>
+                        <span>{{ t.ccna_nav_desc or 'Learn · Adaptive · Labs · Exam' }}</span>
+                    </div>
+                    <span class="nav-badge-new">NEW</span>
+                </a>
+                <a href="/ccna/learn" class="nav-dropdown-item">
+                    <i class="fas fa-road"></i>
+                    <div>
+                        <strong>{{ t.ccna_learn_title or 'Step-by-Step Learn' }}</strong>
+                        <span>{{ t.ccna_learn_hub or 'Networking → VLANs path' }}</span>
+                    </div>
+                </a>
+                <a href="/ccna/adaptive" class="nav-dropdown-item">
+                    <i class="fas fa-brain"></i>
+                    <div>
+                        <strong>{{ t.ccna_adaptive or 'Adaptive Quiz' }}</strong>
+                        <span>{{ t.ccna_adaptive_hub or 'AI tutor + no repeats' }}</span>
+                    </div>
+                </a>
+                <a href="/ccna/labs" class="nav-dropdown-item">
+                    <i class="fas fa-flask"></i>
+                    <div>
+                        <strong>{{ t.ccna_labs or 'PT Labs' }}</strong>
+                        <span>Packet Tracer lab library</span>
+                    </div>
+                </a>
+                <a href="/challenges" class="nav-dropdown-item">
+                    <i class="fas fa-trophy"></i>
+                    <div>
+                        <strong>{{ t.nav_challenges or 'PT Challenges' }}</strong>
+                        <span>{{ t.nav_challenges_desc or 'Configure, upload, earn points' }}</span>
+                    </div>
+                </a>
+                <a href="/notes" class="nav-dropdown-item">
+                    <i class="fas fa-sticky-note"></i>
+                    <div>
+                        <strong>Study Notes</strong>
+                        <span>Write · Save · Memorize</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- PILLAR 4: CAREER -->
+        <div class="nav-menu-group">
+            <button class="nav-menu-trigger" onclick="toggleDropdown(this)">
+                <i class="fas fa-briefcase"></i>
+                Career
+                <i class="fas fa-chevron-down nav-chevron"></i>
+            </button>
+            <div class="nav-dropdown nav-dropdown-wide">
+                <div class="nav-dropdown-label">Career · Hiring</div>
+                <a href="/interview" class="nav-dropdown-item">
+                    <i class="fas fa-user-tie"></i>
+                    <div>
+                        <strong>Interview Prep</strong>
+                        <span>Timed drills &amp; real scenarios</span>
+                    </div>
+                </a>
+                <a href="/portfolio" class="nav-dropdown-item">
+                    <i class="fas fa-id-card"></i>
+                    <div>
+                        <strong>Portfolio</strong>
+                        <span>Job-ready PDF &amp; share page</span>
+                    </div>
+                </a>
+                <a href="/hr" class="nav-dropdown-item nav-dropdown-featured">
+                    <i class="fas fa-building"></i>
+                    <div>
+                        <strong>HR Portal</strong>
+                        <span>Verified engineers for companies</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        {% if has_results %}
+        <a href="/result" class="nav-quick-link">
+            <i class="fas fa-chart-bar"></i>
+            {{ t.view_results }}
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="nav-actions">
+        <div class="nav-username-wrap" title="{{ t.username_set or 'Your display name on leaderboards' }}">
+            <i class="fas fa-user"></i>
+            <input type="text" id="nav-username" class="nav-username-input" maxlength="24"
+                value="{{ username }}" placeholder="{{ t.username_placeholder or 'Username' }}">
+            <button type="button" class="nav-username-save" id="nav-username-save" title="{{ t.username_save or 'Save' }}">
+                <i class="fas fa-check"></i>
+            </button>
+        </div>
+
+        <a href="/challenges" class="nav-score-badge" title="{{ t.nav_your_score or 'Your score' }}">
+            <i class="fas fa-star"></i>
+            <span id="nav-score-value">{{ challenge_points }}</span>
+            <span class="nav-score-label">pts</span>
+        </a>
+
+        <div class="theme-switcher">
+            <button class="theme-btn" onclick="cycleTheme()" title="Switch Theme">
+                <i class="fas fa-moon" id="theme-icon"></i>
+            </button>
+            <span class="theme-label" id="theme-label">Dark</span>
+        </div>
+
+        <div class="lang-select">
+            <a href="/lang/az" class="{% if session.get('lang') == 'az' or not session.get('lang') %}active{% endif %}">AZ</a>
+            <a href="/lang/en" class="{% if session.get('lang') == 'en' %}active{% endif %}">EN</a>
+            <a href="/lang/ru" class="{% if session.get('lang') == 'ru' %}active{% endif %}">RU</a>
+        </div>
+    </div>
+</nav>
+
+<script>
+const themes = ['dark', 'light', 'cyberpunk'];
+const themeIcons = {
+    'dark': '<i class="fas fa-moon"></i>',
+    'light': '<i class="fas fa-sun"></i>',
+    'cyberpunk': '<i class="fas fa-glasses"></i>'
+};
+const themeLabels = {
+    'dark': 'Dark',
+    'light': 'Light',
+    'cyberpunk': 'Cyber'
+};
+
+function getTheme() {
+    return localStorage.getItem('theme') || 'dark';
+}
+
+function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    const icon = document.getElementById('theme-icon');
+    const label = document.getElementById('theme-label');
+    if (icon) icon.innerHTML = themeIcons[theme];
+    if (label) label.textContent = themeLabels[theme];
+}
+
+function cycleTheme() {
+    const current = getTheme();
+    const idx = themes.indexOf(current);
+    const next = themes[(idx + 1) % themes.length];
+    setTheme(next);
+}
+
+function toggleDropdown(btn) {
+    const group = btn.closest('.nav-menu-group');
+    const wasOpen = group.classList.contains('open');
+    document.querySelectorAll('.nav-menu-group.open').forEach(g => g.classList.remove('open'));
+    if (!wasOpen) group.classList.add('open');
+}
+
+function toggleMobileNav() {
+    document.getElementById('nav-center').classList.toggle('mobile-open');
+}
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-menu-group')) {
+        document.querySelectorAll('.nav-menu-group.open').forEach(g => g.classList.remove('open'));
+    }
+});
+
+async function saveUsername() {
+    const input = document.getElementById('nav-username');
+    const btn = document.getElementById('nav-username-save');
+    if (!input) return;
+    btn?.classList.add('saving');
+    try {
+        const res = await fetch('/api/username', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            credentials: 'same-origin',
+            body: JSON.stringify({username: input.value}),
+        });
+        const data = await res.json();
+        if (data.success) {
+            input.value = data.username;
+            document.querySelectorAll('.share-name-input').forEach(el => { el.value = data.username; });
+            btn?.classList.add('saved');
+            setTimeout(() => btn?.classList.remove('saved'), 1500);
+        }
+    } finally {
+        btn?.classList.remove('saving');
+    }
+}
+
+document.getElementById('nav-username-save')?.addEventListener('click', saveUsername);
+document.getElementById('nav-username')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); saveUsername(); }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    setTheme(getTheme());
+});
+
+window.updateNavScore = function(points) {
+    const el = document.getElementById('nav-score-value');
+    if (el) el.textContent = points;
+};
+</script>
+
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

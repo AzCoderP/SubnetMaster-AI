@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}IPAM — Lightweight IP Address Management | SubnetMaster AI{% endblock %}
+
+{% block content %}
+<div class="hero" style="margin-bottom: 16px;">
+    <div class="hero-content" style="text-align:left;">
+        <h1><i class="fas fa-network-wired"></i> IPAM <small style="font-size:0.6em; opacity:0.7;">(Lightweight)</small></h1>
+        <p class="subtitle">Stop guessing which subnets are used. Register plans, detect conflicts instantly, see utilization at a glance.</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0;">Register New Allocation</h2>
+    <form method="POST" action="/ipam/register" style="display:grid; grid-template-columns: 2fr 2fr 1fr 1fr auto; gap:8px; align-items:end;">
+        <div>
+            <label>CIDR</label>
+            <input type="text" name="cidr" placeholder="10.20.30.0/24" required style="width:100%;">
+        </div>
+        <div>
+            <label>Description / Site / Purpose</label>
+            <input type="text" name="description" placeholder="Branch Office - Finance VLAN" style="width:100%;">
+        </div>
+        <div>
+            <label>Owner / Team</label>
+            <input type="text" name="owner" placeholder="NetOps" style="width:100%;">
+        </div>
+        <div>
+            <label>Tags (comma)</label>
+            <input type="text" name="tags" placeholder="prod,finance" style="width:100%;">
+        </div>
+        <button type="submit" class="btn-primary">Register</button>
+    </form>
+</div>
+
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="margin:0;">Current Allocations ({{ subnets|length }})</h2>
+        <a href="/ipam?export=1" class="btn-secondary" style="font-size:0.85rem;">Export CSV</a>
+    </div>
+
+    {% if subnets %}
+    <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse;">
+            <thead>
+                <tr style="border-bottom:2px solid #334155;">
+                    <th style="text-align:left; padding:8px;">CIDR</th>
+                    <th style="text-align:left; padding:8px;">Description</th>
+                    <th style="text-align:left; padding:8px;">Owner</th>
+                    <th style="text-align:left; padding:8px;">Source</th>
+                    <th style="padding:8px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in subnets %}
+                <tr style="border-bottom:1px solid #1e2937;">
+                    <td style="font-family:monospace; padding:8px;">{{ s.cidr }}</td>
+                    <td style="padding:8px;">{{ s.description or '-' }}</td>
+                    <td style="padding:8px;">{{ s.owner or '-' }}</td>
+                    <td style="padding:8px; font-size:0.8rem; opacity:0.7;">{{ s.source }}</td>
+                    <td style="padding:8px; text-align:right;">
+                        <form method="POST" action="/ipam/remove" style="display:inline;">
+                            <input type="hidden" name="id" value="{{ s.id }}">
+                            <button type="submit" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:0.8rem;">remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="opacity:0.6;">No subnets registered yet. Add some from your designs or manually above.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Quick Utilization</h3>
+    <pre style="background:#0f172a; padding:12px; border-radius:8px; overflow:auto;">{{ summary|tojson(indent=2) }}</pre>
+    <small>This is allocation tracking only. Real utilization needs scanning or polling from switches.</small>
+</div>
+
+<p style="text-align:center; opacity:0.5; font-size:0.85rem; margin-top:20px;">
+    Pro tip: After creating a VLSM plan, go to the result page and click "Add this plan to IPAM".
+</p>
+{% endblock %}

@@ -1,0 +1,490 @@
+{% extends "base.html" %}
+{% block title %}IPv6 Prefix Planner — SubnetMaster AI{% endblock %}
+
+{% block head_extra %}
+<style>
+/* Professional enhancements for IPv6 Planner only */
+.ipv6-hero {
+    background: linear-gradient(135deg, #0a1629 0%, #1a1c1e 100%);
+    border: 1px solid #1e3a8a;
+    border-radius: var(--radius-large);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-lg);
+    position: relative;
+    overflow: hidden;
+}
+.ipv6-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -20%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,97,164,0.15) 0%, transparent 70%);
+    pointer-events: none;
+}
+.ipv6-hero-content {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+}
+.ipv6-hero-icon {
+    font-size: 3rem;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    width: 72px; height: 72px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.ipv6-hero-text h1 {
+    margin: 0 0 4px;
+    font-size: 1.85rem;
+    letter-spacing: -0.02em;
+}
+.ipv6-hero-text p {
+    margin: 0;
+    font-size: 0.95rem;
+    max-width: 560px;
+    color: var(--md3-on-surface-variant);
+}
+
+.ipv6-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: var(--space-lg);
+}
+.preset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--md3-surface-variant);
+    border: 1px solid var(--md3-outline-variant);
+    border-radius: var(--radius-full);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--md3-on-surface);
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+}
+.preset-btn:hover {
+    background: var(--md3-primary-container);
+    color: var(--md3-on-primary-container);
+    border-color: var(--md3-primary);
+    transform: translateY(-1px);
+}
+.preset-btn i {
+    color: var(--md3-primary);
+    font-size: 0.9rem;
+}
+
+.ipv6-form-grid {
+    display: grid;
+    grid-template-columns: 2.2fr 1fr 1fr auto;
+    gap: var(--space-md);
+    align-items: end;
+}
+@media (max-width: 900px) {
+    .ipv6-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.ipv6-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: var(--space-lg);
+}
+.ipv6-stat {
+    background: var(--md3-surface-variant);
+    border: 1px solid var(--md3-outline-variant);
+    border-radius: var(--radius-medium);
+    padding: 14px 18px;
+    text-align: center;
+}
+.ipv6-stat .label {
+    font-size: 0.75rem;
+    color: var(--md3-on-surface-variant);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+.ipv6-stat .value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--md3-on-surface);
+}
+
+.ipv6-results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-md);
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ipv6-configs {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+    margin-top: var(--space-lg);
+}
+@media (min-width: 768px) {
+    .ipv6-configs {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.ipv6-ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+}
+.ipv6-ref-card {
+    background: rgba(0, 97, 164, 0.06);
+    border: 1px solid rgba(0, 97, 164, 0.2);
+    border-radius: var(--radius-medium);
+    padding: 14px 16px;
+}
+.ipv6-ref-card strong {
+    color: #3b82f6;
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.95rem;
+}
+.ipv6-ref-card span {
+    font-size: 0.85rem;
+    color: var(--md3-on-surface-variant);
+}
+
+.table-wrap table th {
+    background: rgba(0, 97, 164, 0.08);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Professional Hero Header -->
+<div class="ipv6-hero">
+    <div class="ipv6-hero-content">
+        <div class="ipv6-hero-icon">
+            <i class="fas fa-globe"></i>
+        </div>
+        <div class="ipv6-hero-text">
+            <h1>IPv6 Prefix Planner</h1>
+            <p>Enterprise-grade fixed-size IPv6 subnet calculator. Clean prefix allocations with professional recommendations and ready-to-use configurations.</p>
+            <div style="margin-top: 10px;">
+                <span class="ai-badge-small" style="background:#0e7490; font-size:11px;">PROFESSIONAL TOOL</span>
+                <a href="/" style="margin-left:12px; font-size:0.85rem; color:#60a5fa; text-decoration:none;">
+                    ← Also works in main VLSM calculator
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Presets - Excellent UX -->
+<div class="card">
+    <div class="card-header" style="margin-bottom:12px; padding-bottom:8px; border-bottom:none;">
+        <h2 class="card-title" style="font-size:1.1rem;">
+            <i class="fas fa-bolt"></i> Quick Presets
+        </h2>
+    </div>
+    <div class="ipv6-presets">
+        <button type="button" class="preset-btn" onclick="usePreset('2001:db8:cafe::/48', 56, 8)">
+            <i class="fas fa-building"></i> ISP /48 → 8×/56 (Branches)
+        </button>
+        <button type="button" class="preset-btn" onclick="usePreset('2001:db8:cafe::/48', 56, 16)">
+            <i class="fas fa-building"></i> ISP /48 → 16×/56
+        </button>
+        <button type="button" class="preset-btn" onclick="usePreset('2001:db8:1::/56', 64, 12)">
+            <i class="fas fa-network-wired"></i> Site /56 → 12×/64 (VLANs)
+        </button>
+        <button type="button" class="preset-btn" onclick="usePreset('fd00:1234::/56', 64, 8)">
+            <i class="fas fa-home"></i> ULA /56 → 8×/64 LANs
+        </button>
+        <button type="button" class="preset-btn" onclick="usePreset('2001:db8:ff::/48', 127, 16)">
+            <i class="fas fa-link"></i> P2P /48 → 16×/127
+        </button>
+        <button type="button" class="preset-btn" onclick="usePreset('2001:db8:10::/60', 64, 6)">
+            <i class="fas fa-microchip"></i> IoT /60 → 6×/64
+        </button>
+    </div>
+</div>
+
+<!-- Main Input Card -->
+<div class="card">
+    {% if error %}
+    <div class="alert error" style="margin-bottom:var(--space-md);">
+        <i class="fas fa-exclamation-circle"></i> {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/ipv6" id="ipv6-form">
+        <div class="ipv6-form-grid">
+            <!-- Base Prefix -->
+            <div class="form-group">
+                <label for="base_prefix">
+                    <i class="fas fa-network-wired"></i> Base IPv6 Prefix
+                </label>
+                <input type="text" id="base_prefix" name="base_prefix" 
+                       placeholder="2001:db8:cafe::/48" 
+                       value="{{ base or '2001:db8:cafe::/48' }}" 
+                       required style="font-family: var(--font-mono); font-size:1rem;">
+                <small>Examples: 2001:db8::/32 • fd00:cafe:1::/48 • 2001:db8:ff00::/56</small>
+            </div>
+
+            <!-- Target Prefix -->
+            <div class="form-group">
+                <label for="subnet_prefix">
+                    <i class="fas fa-slash"></i> Subnet Prefix Length
+                </label>
+                <select id="subnet_prefix" name="subnet_prefix" style="padding:12px 14px; font-size:0.95rem;">
+                    <option value="52" {% if subnet_prefix == 52 %}selected{% endif %}>/52 — Large allocation</option>
+                    <option value="56" {% if subnet_prefix == 56 %}selected{% endif %}>/56 — Branch / Site (256×/64)</option>
+                    <option value="60" {% if subnet_prefix == 60 %}selected{% endif %}>/60 — IoT / Department</option>
+                    <option value="64" {% if not subnet_prefix or subnet_prefix == 64 %}selected{% endif %}>/64 — Standard LAN (SLAAC)</option>
+                    <option value="72" {% if subnet_prefix == 72 %}selected{% endif %}>/72 — Smaller segments</option>
+                    <option value="80" {% if subnet_prefix == 80 %}selected{% endif %}>/80</option>
+                    <option value="112" {% if subnet_prefix == 112 %}selected{% endif %}>/112 — Small subnet</option>
+                    <option value="127" {% if subnet_prefix == 127 %}selected{% endif %}>/127 — P2P links (RFC 6164)</option>
+                </select>
+            </div>
+
+            <!-- Count -->
+            <div class="form-group">
+                <label for="count">
+                    <i class="fas fa-copy"></i> Number of Subnets
+                </label>
+                <input type="number" id="count" name="count" value="{{ count or 8 }}" 
+                       min="1" max="4096" style="font-family:var(--font-mono);">
+                <small>How many equal prefixes to create</small>
+            </div>
+
+            <!-- Submit -->
+            <div>
+                <button type="submit" class="btn-primary" style="width:100%; padding:14px 28px; font-size:0.95rem; height:auto;">
+                    <i class="fas fa-magic"></i> 
+                    <span>Generate Plan</span>
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTS -->
+{% if results %}
+<div class="card">
+    <div class="ipv6-results-header">
+        <h2 class="card-title" style="margin-bottom:0;">
+            <i class="fas fa-list-check"></i> Generated IPv6 Plan
+        </h2>
+        <div>
+            <button type="button" class="btn-secondary" onclick="copyAllPrefixes()">
+                <i class="fas fa-copy"></i> Copy All Prefixes
+            </button>
+        </div>
+    </div>
+
+    <!-- Summary Stats -->
+    {% if summary %}
+    <div class="ipv6-summary">
+        <div class="ipv6-stat">
+            <div class="label">Base Prefix</div>
+            <div class="value" style="font-size:1.1rem;">{{ summary.base }}</div>
+        </div>
+        <div class="ipv6-stat">
+            <div class="label">Subnet Size</div>
+            <div class="value">/{{ summary.subnet_size }}</div>
+        </div>
+        <div class="ipv6-stat">
+            <div class="label">Subnets Created</div>
+            <div class="value">{{ summary.count }}</div>
+        </div>
+        <div class="ipv6-stat">
+            <div class="label">Total Address Space</div>
+            <div class="value" style="font-size:1.05rem;">{{ "{:,.0f}".format(summary.total_addresses) }}</div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Professional Table -->
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:40px;">#</th>
+                    <th>IPv6 Prefix (CIDR)</th>
+                    <th>Gateway</th>
+                    <th style="text-align:right;">Addresses</th>
+                    <th style="width:120px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in results %}
+                {% set cidr = r.cidr or (r.network_id ~ r.prefix_str) %}
+                <tr>
+                    <td><strong style="color:var(--md3-primary);">{{ loop.index }}</strong></td>
+                    <td class="mono" style="font-weight:600; font-size:0.95rem;">{{ cidr }}</td>
+                    <td class="mono">{{ r.gateway }}</td>
+                    <td class="mono" style="text-align:right;">{{ "{:,}".format(r.total_ips | int) }}</td>
+                    <td>
+                        <div style="display:flex; gap:4px;">
+                            <button class="btn-secondary" style="padding:6px 10px; font-size:0.8rem;" 
+                                    onclick="copyText(this, '{{ cidr }}')">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            <button class="btn-secondary" style="padding:6px 10px; font-size:0.8rem;" 
+                                    onclick="copyText(this, '{{ r.gateway }}')">
+                                <i class="fas fa-server"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Config Snippets -->
+    <div class="ipv6-configs">
+        <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <strong style="font-size:0.95rem;"><i class="fab fa-cisco" style="color:#f00;"></i> Cisco IPv6</strong>
+                <button class="btn-secondary" style="padding:4px 12px; font-size:0.78rem;" onclick="copyConfig('cisco')">
+                    <i class="fas fa-copy"></i> Copy
+                </button>
+            </div>
+            <pre id="cisco-config" class="cisco-block" style="font-size:0.82rem; max-height:220px; overflow:auto; padding:12px;">{% for r in results %}
+interface Vlan{{ loop.index * 10 + 100 }}
+ description {{ r.department }}
+ ipv6 address {{ r.gateway }}/{{ r.prefix }}
+ ipv6 enable
+ no shutdown
+!{% endfor %}</pre>
+        </div>
+
+        <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <strong style="font-size:0.95rem;"><i class="fas fa-file-code"></i> Generic / MikroTik</strong>
+                <button class="btn-secondary" style="padding:4px 12px; font-size:0.78rem;" onclick="copyConfig('generic')">
+                    <i class="fas fa-copy"></i> Copy
+                </button>
+            </div>
+            <pre id="generic-config" class="cisco-block" style="font-size:0.82rem; max-height:220px; overflow:auto; padding:12px; background:#111827;">{% for r in results %}
+/ipv6 address add address={{ r.gateway }}/{{ r.prefix }} interface=ether1 comment="{{ r.department }}"
+{% endfor %}</pre>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Professional Reference -->
+<div class="card">
+    <h3 style="margin-bottom:12px;"><i class="fas fa-book"></i> IPv6 Best Practices &amp; Reference</h3>
+    
+    <div class="ipv6-ref-grid">
+        <div class="ipv6-ref-card">
+            <strong>/64 — LAN / VLAN</strong>
+            <span>Standard size for all LAN segments. Enables SLAAC, EUI-64, and privacy extensions.</span>
+        </div>
+        <div class="ipv6-ref-card">
+            <strong>/56 — Branch / Site</strong>
+            <span>Typical customer or branch allocation. Gives you 256 × /64 networks inside.</span>
+        </div>
+        <div class="ipv6-ref-card">
+            <strong>/48 — From ISP</strong>
+            <span>Common allocation from providers. Perfect starting point for large organizations.</span>
+        </div>
+        <div class="ipv6-ref-card">
+            <strong>/127 — Point-to-Point</strong>
+            <span>Recommended for router links (RFC 6164). Saves enormous address space.</span>
+        </div>
+    </div>
+
+    <div style="margin-top:16px; font-size:0.8rem; color:var(--md3-on-surface-variant); border-top:1px solid var(--md3-outline-variant); padding-top:12px;">
+        <i class="fas fa-info-circle"></i> IPv6 has no broadcast. Use multicast groups instead. Always document your prefix plan.
+    </div>
+</div>
+
+<script>
+function usePreset(base, size, num) {
+    document.getElementById('base_prefix').value = base;
+    document.getElementById('subnet_prefix').value = size;
+    document.getElementById('count').value = num;
+    
+    // Nice UX: scroll + flash the form
+    const form = document.getElementById('ipv6-form');
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    
+    // Brief highlight
+    form.style.transition = 'all 0.2s';
+    form.style.boxShadow = '0 0 0 3px rgba(0, 97, 164, 0.3)';
+    setTimeout(() => {
+        form.style.boxShadow = '';
+    }, 1100);
+}
+
+function copyText(el, text) {
+    navigator.clipboard.writeText(text).then(() => {
+        const original = el.innerHTML;
+        el.innerHTML = '<i class="fas fa-check"></i>';
+        setTimeout(() => { el.innerHTML = original; }, 1200);
+    }).catch(() => {
+        // fallback
+        prompt("Copy this:", text);
+    });
+}
+
+function copyAllPrefixes() {
+    const prefixes = [];
+    document.querySelectorAll('.table-wrap td.mono strong, .table-wrap td.mono[style*="font-weight"]').forEach(el => {
+        if (el.innerText.includes('/')) prefixes.push(el.innerText.trim());
+    });
+    if (prefixes.length === 0) {
+        // fallback
+        document.querySelectorAll('.table-wrap tr').forEach(row => {
+            const cells = row.querySelectorAll('td');
+            if (cells.length > 1 && cells[1].innerText.includes(':')) {
+                prefixes.push(cells[1].innerText.trim());
+            }
+        });
+    }
+    const text = prefixes.join('\n');
+    navigator.clipboard.writeText(text).then(() => {
+        const btns = document.querySelectorAll('.btn-secondary');
+        if (btns[0]) {
+            const old = btns[0].innerHTML;
+            btns[0].innerHTML = '<i class="fas fa-check"></i> Copied!';
+            setTimeout(() => btns[0].innerHTML = old, 1600);
+        }
+    });
+}
+
+function copyConfig(type) {
+    let elId = type === 'cisco' ? 'cisco-config' : 'generic-config';
+    const pre = document.getElementById(elId);
+    if (!pre) return;
+    
+    navigator.clipboard.writeText(pre.innerText.trim()).then(() => {
+        const originalText = pre.innerText;
+        pre.style.transition = 'background 0.2s';
+        pre.style.background = '#052e16';
+        setTimeout(() => {
+            pre.style.background = '';
+        }, 900);
+    });
+}
+
+// Auto focus input on page load for good UX
+window.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('base_prefix');
+    if (input && !input.value) input.focus();
+});
+</script>
+{% endblock %}

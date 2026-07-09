@@ -1,0 +1,536 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="topology-container">
+    <div class="topology-workspace">
+        <div class="canvas-wrapper">
+            <div class="canvas-controls">
+                <button id="btn-zoom-in" title="Zoom In"><i class="fas fa-plus"></i></button>
+                <button id="btn-zoom-out" title="Zoom Out"><i class="fas fa-minus"></i></button>
+                <button id="btn-reset-view" title="Reset View"><i class="fas fa-sync-alt"></i></button>
+                <span class="view-mode-badge"><i class="fas fa-project-diagram"></i> Live Interactive Engine</span>
+            </div>
+            <canvas id="topologyCanvas"></canvas>
+            <div id="canvasTooltip" class="canvas-tooltip"></div>
+        </div>
+
+        <div class="stats-panel">
+            <h3 class="panel-title"><i class="fas fa-chart-pie text-accent"></i> Allocation Analytics</h3>
+
+            <div class="radial-progress-container">
+                <svg viewBox="0 0 100 100" class="radial-svg">
+                    <circle cx="50" cy="50" r="40" class="radial-bg"></circle>
+                    <circle cx="50" cy="50" r="40" class="radial-bar" id="utilizationCircle"
+                            stroke-dasharray="251.2" stroke-dashoffset="251.2" data-pct="{{ metrics.utilization }}"></circle>
+                </svg>
+                <div class="radial-label">
+                    <span class="pct-value">{{ metrics.utilization }}%</span>
+                    <span class="pct-sub">Utilized</span>
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <span class="metric-title">Available IPs</span>
+                    <span class="metric-value text-blue">{{ "{:,}".format(metrics.total_available) }}</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-title">Allocated IPs</span>
+                    <span class="metric-value text-green">{{ "{:,}".format(metrics.total_allocated) }}</span>
+                </div>
+                <div class="metric-card full-width">
+                    <span class="metric-title">Wasted / Unassigned Address Space</span>
+                    <span class="metric-value text-amber">{{ "{:,}".format(metrics.wasted) }} IPs</span>
+                </div>
+            </div>
+
+            <div class="network-scope-box">
+                <span class="scope-label">Base Network Boundary</span>
+                <span class="scope-value">{{ base_network }}</span>
+            </div>
+
+            <div class="overlap-detector-card {% if conflict_detected %}danger-pulse{% else %}secure-shield{% endif %}">
+                <div class="detector-header">
+                    <span class="status-icon">
+                        {% if conflict_detected %}
+                            <i class="fas fa-radiation-alt"></i>
+                        {% else %}
+                            <i class="fas fa-shield-halved"></i>
+                        {% endif %}
+                    </span>
+                    <div class="detector-title">
+                        <h4>Overlap Collision Radar</h4>
+                        <p>{% if conflict_detected %}Şəbəkədə IP kəsişməsi aşkarlandı!{% else %}Bütün alt şəbəkələr izolyasiya olunub və təhlükəsizdir.{% endif %}</p>
+                    </div>
+                </div>
+
+                {% if conflict_detected %}
+                <div class="conflict-list">
+                    <span class="bad-segment">Aşkar olunan konfliktlər:</span>
+                    <ul>
+                    {% for cf in conflict_info %}
+                        <li><i class="fas fa-circle-exclamation"></i> <code>{{ cf.subnet }}</code> ↔ <code>{{ cf.conflicts_with }}</code> ({{ cf.department }})</li>
+                    {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="topology-data-section">
+        <h3 class="section-title"><i class="fas fa-table"></i> Active Subnet Structural Matrix</h3>
+        <div class="table-scroll-wrapper">
+            <table class="subnet-topo-table" id="subnetTable">
+                <thead>
+                    <tr>
+                        <th>ID / Segment</th>
+                        <th>Department</th>
+                        <th>Network ID</th>
+                        <th>Subnet Mask</th>
+                        <th>Gateway</th>
+                        <th>Broadcast IP</th>
+                        <th>Hosts Range</th>
+                        <th>Utilization</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for res in results %}
+                    {% set idx = loop.index0 %}
+                    {% set usable_hosts = res.usable | float %}
+                    {% set util_raw = ((res.required | float / usable_hosts) * 100) if usable_hosts > 0 else 0 %}
+                    {% if util_raw < 70 %}
+                        {% set badge_class = "status-green" %}
+                    {% elif util_raw >= 70 and util_raw <= 90 %}
+                        {% set badge_class = "status-yellow" %}
+                    {% else %}
+                        {% set badge_class = "status-red" %}
+                    {% endif %}
+                    <tr class="subnet-row" data-node-idx="{{ idx }}" id="row-subnet-{{ idx }}">
+                        <td><span class="subnet-index-badge">VLAN {{ 10 + (idx * 10) }}</span></td>
+                        <td><strong>{{ res.department }}</strong></td>
+                        <td class="mono-text">{{ res.network_id }}</td>
+                        <td class="mono-text">{{ res.subnet_mask }}</td>
+                        <td class="mono-text">{{ res.gateway }}</td>
+                        <td class="mono-text">{{ res.broadcast }}</td>
+                        <td class="mono-text small-text">{{ res.first_host }} - {{ res.last_host }}</td>
+                        <td><span class="util-badge {{ badge_class }}">{{ util_raw | round(1) }}%</span></td>
+                        <td>
+                            <button class="btn-row-copy" onclick="copyRowText(this, '{{ res.network_id }}/{{ res.prefix }}')">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="topology-cli-section">
+        <div class="cli-header">
+            <h3><i class="fas fa-terminal"></i> Automated Cisco IOS/IOS-XE Configuration Terminal</h3>
+            <div class="cli-actions">
+                <button class="btn-cli-action" id="btn-copy-cli"><i class="fas fa-clone"></i> Copy Code</button>
+                <button class="btn-cli-action" id="btn-download-cli"><i class="fas fa-download"></i> Export Script</button>
+            </div>
+        </div>
+        <div class="cli-container">
+            <pre><code class="language-cisco" id="ciscoCodeBlock">{{ cisco_config }}</code></pre>
+        </div>
+    </div>
+</div>
+
+<script>
+    const subnetGraphData = {{ subnet_graph_data | tojson }};
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    // --- Circular Progress Animation ---
+    const circle = document.getElementById('utilizationCircle');
+    if(circle) {
+        const pct = parseFloat(circle.getAttribute('data-pct'));
+        const radius = circle.r.baseVal.value;
+        const circumference = radius * 2 * Math.PI;
+        circle.style.strokeDasharray = `${circumference} ${circumference}`;
+        const offset = circumference - (pct / 100 * circumference);
+        setTimeout(() => { circle.style.strokeDashoffset = offset; }, 150);
+    }
+
+    // --- Dynamic Network Topology Canvas Render Architecture ---
+    const canvas = document.getElementById("topologyCanvas");
+    const ctx = canvas.getContext("2d");
+    const wrapper = canvas.parentElement;
+    const tooltip = document.getElementById("canvasTooltip");
+
+    let width = canvas.width = wrapper.clientWidth;
+    let height = canvas.height = 480;
+
+    window.addEventListener('resize', () => {
+        width = canvas.width = wrapper.clientWidth;
+        height = canvas.height = 480;
+        initTopology();
+    });
+
+    // Zoom & Pan System Transformation Properties
+    let transform = { x: 0, y: 0, scale: 1.0 };
+    let isDragging = false;
+    let dragStart = { x: 0, y: 0 };
+    let activeHoveredNode = null;
+    let selectedNodeIndex = null;
+
+    // Node objects storage
+    let nodes = [];
+    let links = [];
+    let particles = [];
+
+    function initTopology() {
+        nodes = [];
+        links = [];
+        particles = [];
+
+        // Center Coordinate Context
+        const cx = width / 2;
+        const cy = height / 2;
+
+        // 1. Instantiating Central Router Node Context
+        const routerNode = {
+            id: 'router', type: 'router', label: 'Edge-Router', subLabel: 'Gateway Target',
+            x: cx, y: cy - 110, r: 24, color: '#38bdf8', glowColor: 'rgba(56, 189, 248, 0.4)'
+        };
+        nodes.push(routerNode);
+
+        // 2. Instantiating Core Switch Node Context
+        const switchNode = {
+            id: 'switch', type: 'switch', label: 'Core-Switch', subLabel: 'L3 Dist-Matrix',
+            x: cx, y: cy + 20, r: 22, color: '#a855f7', glowColor: 'rgba(168, 85, 247, 0.4)'
+        };
+        nodes.push(switchNode);
+
+        // Core Link Setup
+        links.push({ source: routerNode, target: switchNode, type: 'backbone' });
+
+        // 3. Subnet Fan-Out Layout Topology Generation
+        const subnetCount = subnetGraphData.length;
+        subnetGraphData.forEach((sub, index) => {
+            let sx, sy;
+
+            if (subnetCount === 1) {
+                sx = cx; sy = cy + 150;
+            } else {
+                // Semicircular calculation engine to perfectly space nodes dynamically
+                const angleStart = Math.PI * 0.15;
+                const angleEnd = Math.PI * 0.85;
+                const currentAngle = angleStart + (index / (subnetCount - 1)) * (angleEnd - angleStart);
+                const radiusDist = 160 + (index % 2 * 30); // Alternating distances to avoid collisions
+
+                sx = cx + Math.cos(currentAngle) * radiusDist * 1.2 - (Math.cos(currentAngle) * 50);
+                sy = cy + Math.sin(currentAngle) * radiusDist + 10;
+            }
+
+            // Determine health signature metrics
+            let nodeColor = '#22c55e'; // Underloaded Green
+            let nodeGlow = 'rgba(34, 197, 94, 0.4)';
+            if (sub.utilization >= 70 && sub.utilization <= 90) {
+                nodeColor = '#eab308'; // Warning Amber
+                nodeGlow = 'rgba(234, 179, 8, 0.4)';
+            } else if (sub.utilization > 90) {
+                nodeColor = '#ef4444'; // Critically Overloaded Red
+                nodeGlow = 'rgba(239, 68, 68, 0.4)';
+            }
+
+            const subNode = {
+                id: `sub-${index}`, index: index, type: 'subnet', label: sub.department, subLabel: `${sub.networkId}/${sub.prefix}`,
+                x: sx, y: sy, r: 16, color: nodeColor, glowColor: nodeGlow, rawData: sub
+            };
+
+            nodes.push(subNode);
+            links.push({ source: switchNode, target: subNode, type: 'access' });
+        });
+
+        // Initialize Traffic Particle Generators along Vector Links
+        links.forEach(link => {
+            const particleQuantity = link.type === 'backbone' ? 5 : 2;
+            for(let i=0; i < particleQuantity; i++) {
+                particles.push({
+                    link: link,
+                    progress: Math.random(),
+                    speed: 0.003 + Math.random() * 0.004
+                });
+            }
+        });
+    }
+
+    // --- High-Performance 60FPS Draw Loop Engine ---
+    let pulseAnim = 0;
+    function renderLoop() {
+        ctx.clearRect(0, 0, width, height);
+        pulseAnim = (pulseAnim + 0.04) % (Math.PI * 2);
+
+        ctx.save();
+        ctx.translate(transform.x, transform.y);
+        ctx.scale(transform.scale, transform.scale);
+
+        // A. Draw Structural Physical Links Vector Matrices
+        links.forEach(link => {
+            ctx.beginPath();
+            ctx.moveTo(link.source.x, link.source.y);
+            ctx.lineTo(link.target.x, link.target.y);
+            if (link.type === 'backbone') {
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 4;
+            } else {
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2;
+            }
+            ctx.stroke();
+        });
+
+        // B. Animate Data Flow Packets / Particles
+        particles.forEach(p => {
+            p.progress += p.speed;
+            if (p.progress > 1) p.progress = 0;
+
+            const x = p.link.source.x + (p.link.target.x - p.link.source.x) * p.progress;
+            const y = p.link.source.y + (p.link.target.y - p.link.source.y) * p.progress;
+
+            ctx.beginPath();
+            ctx.arc(x, y, p.link.type === 'backbone' ? 3.5 : 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = p.link.type === 'backbone' ? '#a855f7' : p.link.target.color;
+            ctx.shadowColor = ctx.fillStyle;
+            ctx.shadowBlur = 8;
+            ctx.fill();
+            ctx.shadowBlur = 0; // Clear immediately for layout scaling optimization
+        });
+
+        // C. Draw Logical Networking Equipment Nodes
+        nodes.forEach(node => {
+            const isHovered = (activeHoveredNode === node);
+            const isSelected = (node.type === 'subnet' && selectedNodeIndex === node.index);
+
+            // Draw Interactive Dynamic Glow Envelopes
+            if (isHovered || isSelected || node.type === 'router') {
+                let glowRadius = node.r + (node.type === 'router' ? Math.sin(pulseAnim) * 5 + 6 : 8);
+                if (isSelected) glowRadius += 3;
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, glowRadius, 0, Math.PI * 2);
+                ctx.fillStyle = node.glowColor;
+                ctx.fill();
+            }
+
+            // Draw Node Structural Borders
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, node.r, 0, Math.PI * 2);
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = node.color;
+            ctx.lineWidth = (isSelected) ? 4 : 2.5;
+            ctx.fill();
+            ctx.stroke();
+
+            // Device glyphs (canvas-safe shapes — Font Awesome text does not render reliably)
+            ctx.strokeStyle = node.color;
+            ctx.fillStyle = node.color;
+            ctx.lineWidth = 2;
+            if (node.type === 'router') {
+                ctx.beginPath();
+                ctx.arc(node.x, node.y - 4, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(node.x - 8, node.y, 16, 8);
+            } else if (node.type === 'switch') {
+                ctx.strokeRect(node.x - 9, node.y - 6, 18, 12);
+                ctx.beginPath();
+                ctx.moveTo(node.x - 6, node.y); ctx.lineTo(node.x + 6, node.y);
+                ctx.moveTo(node.x - 3, node.y - 3); ctx.lineTo(node.x + 3, node.y + 3);
+                ctx.moveTo(node.x + 3, node.y - 3); ctx.lineTo(node.x - 3, node.y + 3);
+                ctx.stroke();
+            } else {
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, 5, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Render Text Labels on Grid System
+            ctx.font = "bold 11px 'Inter', sans-serif";
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillText(node.label, node.x, node.y + node.r + 14);
+
+            ctx.font = "500 9.5px 'JetBrains Mono', monospace";
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillText(node.subLabel, node.x, node.y + node.r + 26);
+        });
+
+        ctx.restore();
+        requestAnimationFrame(renderLoop);
+    }
+
+    // --- Interactive Coordinate Translation Mechanics ---
+    function getCanvasCoordinates(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.clientX || (e.touches && e.touches.clientX);
+        const clientY = e.clientY || (e.touches && e.touches.clientY);
+
+        // Account for current zoom/pan modifications inside translation space
+        const canvasX = clientX - rect.left;
+        const canvasY = clientY - rect.top;
+        const transformedX = (canvasX - transform.x) / transform.scale;
+        const transformedY = (canvasY - transform.y) / transform.scale;
+
+        return { x: transformedX, y: transformedY, rawX: canvasX, rawY: canvasY };
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        canvas.style.cursor = 'grabbing';
+        const coords = getCanvasCoordinates(e);
+
+        // Node Intersection Collision Testing
+        let targetNode = null;
+        nodes.forEach(node => {
+            const distance = Math.hypot(node.x - coords.x, node.y - coords.y);
+            if (distance <= node.r) targetNode = node;
+        });
+
+        if (targetNode && targetNode.type === 'subnet') {
+            selectSubnetRow(targetNode.index);
+        }
+
+        dragStart.x = e.clientX - transform.x;
+        dragStart.y = e.clientY - transform.y;
+    });
+
+    window.addEventListener('mouseup', () => {
+        isDragging = false;
+        canvas.style.cursor = 'grab';
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+        const coords = getCanvasCoordinates(e);
+
+        if (isDragging) {
+            transform.x = e.clientX - dragStart.x;
+            transform.y = e.clientY - dragStart.y;
+            tooltip.style.display = 'none';
+            return;
+        }
+
+        // Hover Intersection Vector Processing Loop
+        let foundNode = null;
+        nodes.forEach(node => {
+            const distance = Math.hypot(node.x - coords.x, node.y - coords.y);
+            if (distance <= node.r) foundNode = node;
+        });
+
+        activeHoveredNode = foundNode;
+
+        if (foundNode && foundNode.type === 'subnet') {
+            canvas.style.cursor = 'pointer';
+            const data = foundNode.rawData;
+            tooltip.style.display = 'block';
+            tooltip.style.left = `${coords.rawX + 15}px`;
+            tooltip.style.top = `${coords.rawY + 15}px`;
+            tooltip.innerHTML = `
+                <div class="tt-header">VLAN ${data.vlan} &mdash; ${data.department}</div>
+                <div class="tt-row"><span>Network:</span><span class="mono">${data.networkId}/${data.prefix}</span></div>
+                <div class="tt-row"><span>Subnet Mask:</span><span class="mono">${data.subnetMask}</span></div>
+                <div class="tt-row"><span>Gateway:</span><span class="mono">${data.gateway}</span></div>
+                <div class="tt-row"><span>Utilization:</span><span class="weight-bold" style="color:${foundNode.color}">${data.utilization}%</span></div>
+                <div class="tt-bar-container"><div class="tt-bar" style="width:${data.utilization}%; background-color:${foundNode.color}"></div></div>
+            `;
+        } else {
+            canvas.style.cursor = 'grab';
+            tooltip.style.display = 'none';
+        }
+    });
+
+    // Zoom Management
+    canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const zoomIntensity = 0.05;
+        const mouseCoords = getCanvasCoordinates(e);
+
+        const currentScale = transform.scale;
+        let targetScale = currentScale + (e.deltaY < 0 ? zoomIntensity : -zoomIntensity);
+        targetScale = Math.min(Math.max(0.4, targetScale), 2.5); // Bound scale factor bounds
+
+        // Zoom anchor correction on cursor position logic
+        transform.x -= mouseCoords.x * (targetScale - currentScale);
+        transform.y -= mouseCoords.y * (targetScale - currentScale);
+        transform.scale = targetScale;
+    });
+
+    // Controller Bindings
+    document.getElementById('btn-zoom-in').addEventListener('click', () => { transform.scale = Math.min(2.5, transform.scale + 0.15); });
+    document.getElementById('btn-zoom-out').addEventListener('click', () => { transform.scale = Math.max(0.4, transform.scale - 0.15); });
+    document.getElementById('btn-reset-view').addEventListener('click', () => {
+        transform = { x: 0, y: 0, scale: 1.0 };
+        selectedNodeIndex = null;
+        document.querySelectorAll('.subnet-row').forEach(r => r.classList.remove('selected-highlight'));
+    });
+
+    // Subnet Row Data Link Actions
+    function selectSubnetRow(index) {
+        selectedNodeIndex = index;
+        document.querySelectorAll('.subnet-row').forEach(r => r.classList.remove('selected-highlight'));
+
+        const targetRow = document.getElementById(`row-subnet-${index}`);
+        if (targetRow) {
+            targetRow.classList.add('selected-highlight');
+            targetRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+
+    document.querySelectorAll('.subnet-row').forEach(row => {
+        row.addEventListener('click', function() {
+            const idx = parseInt(this.getAttribute('data-node-idx'));
+            selectedNodeIndex = idx;
+            document.querySelectorAll('.subnet-row').forEach(r => r.classList.remove('selected-highlight'));
+            this.classList.add('selected-highlight');
+
+            // Re-center network topology visualization view vector to focus on selected component
+            const matchNode = nodes.find(n => n.type === 'subnet' && n.index === idx);
+            if(matchNode) {
+                transform.scale = 1.1;
+                transform.x = (width / 2) - (matchNode.x * transform.scale);
+                transform.y = (height / 2) - (matchNode.y * transform.scale);
+            }
+        });
+    });
+
+    // Initialize Canvas Configuration Pipeline
+    initTopology();
+    renderLoop();
+
+    // --- Cisco Operations Automation Blocks ---
+    const codeBlock = document.getElementById('ciscoCodeBlock');
+
+    document.getElementById('btn-copy-cli').addEventListener('click', function() {
+        navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+            const internalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-check text-green"></i> Copied!';
+            setTimeout(() => { this.innerHTML = internalText; }, 2000);
+        });
+    });
+
+    document.getElementById('btn-download-cli').addEventListener('click', () => {
+        const structuralBlob = new Blob([codeBlock.innerText], { type: 'text/plain' });
+        const downstreamAnchor = document.createElement('a');
+        downstreamAnchor.href = URL.createObjectURL(structuralBlob);
+        downstreamAnchor.download = 'cisco_ios_running_config.txt';
+        document.body.appendChild(downstreamAnchor);
+        downstreamAnchor.click();
+        document.body.removeChild(downstreamAnchor);
+    });
+});
+
+// Row copy function helper
+function copyRowText(btn, text) {
+    navigator.clipboard.writeText(text).then(() => {
+        const oldHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check"></i> Copied';
+        setTimeout(() => { btn.innerHTML = oldHtml; }, 1500);
+    });
+}
+</script>
+{% endblock %}

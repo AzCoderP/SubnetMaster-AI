@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ t.ccna_labs or 'CCNA Labs' }} — SubnetMaster AI{% endblock %}
+{% block content %}
+
+<div class="hero-banner ccna-hero">
+    <h1><i class="fas fa-flask"></i> {{ t.ccna_labs_title or 'CCNA Packet Tracer Labs' }}</h1>
+    <p>{{ t.ccna_labs_subtitle or 'Labs from itexamanswers.net + your local PDFs + SubnetMaster Challenges.' }}</p>
+</div>
+
+{% for mod in modules %}
+{% set mod_labs = by_module.get(mod.id, []) %}
+{% if mod_labs %}
+<div class="card">
+    <h2 class="card-title" style="color:{{ mod.color }}"><i class="fas {{ mod.icon }}"></i> {{ mod.title }}</h2>
+    <div class="labs-grid">
+        {% for lab in mod_labs %}
+        <article class="lab-card difficulty-{{ lab.difficulty }}">
+            <div class="lab-card-top">
+                <span class="difficulty-badge difficulty-{{ lab.difficulty }}">{{ lab.difficulty }}</span>
+                <div class="lab-skills">
+                    {% for s in lab.skills %}<span class="skill-tag">{{ s }}</span>{% endfor %}
+                </div>
+            </div>
+            <h3>{{ lab.title }}</h3>
+            <p>{{ lab.description }}</p>
+            <div class="lab-actions">
+                {% if lab.challenge_link %}
+                <a href="{{ lab.challenge_link }}" class="btn-primary btn-sm"><i class="fas fa-trophy"></i> {{ t.ccna_do_challenge or 'Do Challenge' }}</a>
+                {% endif %}
+                {% if lab.itexam_url %}
+                <a href="{{ lab.itexam_url }}" target="_blank" rel="noopener" class="btn-secondary btn-sm"><i class="fas fa-book"></i> itexamanswers</a>
+                {% endif %}
+                {% if lab.local_pdf %}
+                <span class="local-pdf-tag" title="{{ lab.local_pdf }}"><i class="fas fa-file-pdf"></i> {{ t.ccna_local_pdf or 'PDF on PC' }}</span>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+
+<div class="card ccna-source-note">
+    <p><i class="fas fa-link"></i> {{ t.ccna_labs_source or 'Lab guides reference' }} <a href="https://itexamanswers.net/ccna-1-introduction-to-networks-v5-1-v6-0-exams-answers" target="_blank" rel="noopener">itexamanswers.net CCNA 1–4</a></p>
+</div>
+
+{% endblock %}

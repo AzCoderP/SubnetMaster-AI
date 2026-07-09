@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}HR Portal — Verified Engineers | SubnetMaster AI{% endblock %}
+
+{% block content %}
+<div class="hr-portal">
+    <div class="hr-header">
+        <div class="hr-brand">
+            <h1><i class="fas fa-briefcase"></i> HR Portal</h1>
+            <p class="subtitle">Find <strong>Verified Network Engineers</strong> with real, verifiable practical skills.</p>
+        </div>
+        <div class="hr-badge">
+            <span class="paid-badge">{% if is_demo_hr %}DEMO MODE{% else %}PAID FEATURE{% endif %}</span>
+        </div>
+    </div>
+
+    {% if single_candidate %}
+    <!-- Detailed Candidate View -->
+    <div class="hr-detail">
+        <a href="/hr" class="back-link"><i class="fas fa-arrow-left"></i> Back to all candidates</a>
+
+        <div class="candidate-hero">
+            <div>
+                <h2>{{ single_candidate.username }}
+                    {% if single_candidate.verified %}
+                        <span class="verified-badge"><i class="fas fa-check-circle"></i> Verified Engineer</span>
+                    {% endif %}
+                </h2>
+                <div class="score">{{ single_candidate.verified_score }} / 100 <small>Verified Score</small></div>
+            </div>
+            <div class="candidate-actions">
+                <button class="btn-primary" onclick="contactCandidate('{{ single_candidate.username }}')">
+                    <i class="fas fa-envelope"></i> Contact Candidate
+                </button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ single_candidate.stats.ccna_best_pct or 0 }}%</div>
+                <div class="stat-label">Best CCNA Score</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ single_candidate.stats.pt_challenges_completed }}</div>
+                <div class="stat-label">PT Labs Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ single_candidate.stats.pt_perfect_runs }}</div>
+                <div class="stat-label">Perfect Runs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ single_candidate.stats.ccna_attempts }}</div>
+                <div class="stat-label">CCNA Attempts</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>Recommended Roles</h3>
+            <div class="roles">
+                {% for role in single_candidate.recommended_for %}
+                <span class="role-tag">{{ role }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>Summary</h3>
+            <p>{{ single_candidate.summary }}</p>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Candidate List -->
+    <div class="hr-controls">
+        <div class="search-box">
+            <input type="text" id="hr-search" placeholder="Search by name or skill..." onkeyup="filterCandidates()">
+            <i class="fas fa-search"></i>
+        </div>
+        <div class="filters">
+            <label><input type="checkbox" id="verified-only" onchange="filterCandidates()"> Verified only</label>
+            <span class="count">{{ total_candidates }} open candidates</span>
+        </div>
+    </div>
+
+    <div class="hr-table-wrapper">
+        <table class="hr-table" id="candidates-table">
+            <thead>
+                <tr>
+                    <th>Candidate</th>
+                    <th>Verified</th>
+                    <th>CCNA</th>
+                    <th>PT Labs</th>
+                    <th>Speed</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in candidates %}
+                <tr class="candidate-row" data-name="{{ c.username|lower }}" data-verified="{{ '1' if c.verified else '0' }}">
+                    <td>
+                        <strong>{{ c.username }}</strong>
+                        {% if c.open_to_work %}<span class="open-badge">Open to Work</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if c.verified %}
+                            <span class="verified-badge"><i class="fas fa-check-circle"></i> {{ c.verified_score }}</span>
+                        {% else %}
+                            <span class="score">{{ c.verified_score }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ c.stats.ccna_best_pct }}%</strong>
+                        {% if c.stats.avg_ccna_time_sec %}
+                            <small>(~{{ (c.stats.avg_ccna_time_sec // 60) }}m)</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ c.stats.pt_challenges_completed }}</strong>
+                        <small>labs ({{ c.stats.pt_perfect_runs }} perfect)</small>
+                    </td>
+                    <td>
+                        {% if c.stats.avg_ccna_time_sec %}
+                            {{ (c.stats.avg_ccna_time_sec // 60) }}m avg
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>
+                        {% if c.open_to_work %}
+                            <span class="status-open">Looking for opportunities</span>
+                        {% else %}
+                            <span class="status-closed">Not actively searching</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="/hr/candidate/{{ c.username }}" class="btn-sm">View Profile →</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="hr-footer">
+        <div class="value-prop">
+            <strong>Why SubnetMaster AI?</strong><br>
+            Real performance data: CCNA accuracy, lab completion times, practical design skills.<br>
+            CVs lie. Our platform data does not.
+        </div>
+        <div>
+            <button class="btn-primary" onclick="window.location.href='?demo=1'">
+                Request Enterprise Access
+            </button>
+            <small style="display:block; margin-top:6px; color:#666;">For companies: pricing starts from $199/mo</small>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.hr-portal { max-width: 1200px; margin: 0 auto; padding: 20px; }
+.hr-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+.paid-badge { background: #fef3c7; color: #92400e; padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.verified-badge { background: #10b981; color: white; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 4px; }
+.open-badge { background: #3b82f6; color: white; font-size: 0.7rem; padding: 1px 6px; border-radius: 4px; margin-left: 8px; }
+.hr-table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.hr-table th, .hr-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #eee; }
+.candidate-row:hover { background: #f8fafc; }
+.status-open { color: #16a34a; font-weight: 500; }
+.hr-controls { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
+.search-box { position: relative; flex: 1; }
+.search-box input { width: 100%; padding: 10px 16px 10px 40px; border: 1px solid #ddd; border-radius: 8px; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 20px 0; }
+.stat-card { background: #f8fafc; padding: 14px; border-radius: 10px; text-align: center; }
+.candidate-hero { display:flex; justify-content: space-between; align-items:center; background:#f1f5f9; padding:20px; border-radius:12px; margin:20px 0; }
+.role-tag { display:inline-block; background:#e0f2fe; color:#0369a1; padding:4px 10px; border-radius:999px; margin:4px 4px 0 0; font-size:0.85rem; }
+</style>
+
+<script>
+function filterCandidates() {
+    const search = (document.getElementById('hr-search')?.value || '').toLowerCase();
+    const verifiedOnly = document.getElementById('verified-only')?.checked;
+    const rows = document.querySelectorAll('#candidates-table tbody tr');
+
+    rows.forEach(row => {
+        const name = row.dataset.name || '';
+        const verified = row.dataset.verified === '1';
+        const matchesSearch = !search || name.includes(search);
+        const matchesVerified = !verifiedOnly || verified;
+        row.style.display = (matchesSearch && matchesVerified) ? '' : 'none';
+    });
+}
+
+function contactCandidate(name) {
+    alert(`[HR DEMO] In real product this would open a secure contact form or email to ${name}.\n\nVerified data makes screening much more reliable than traditional CVs.`);
+}
+
+// Seed some realistic data on first load for demo
+if (window.location.search.includes('demo')) {
+    console.log('%c[HR] Demo mode active', 'color:#64748b');
+}
+</script>
+{% endblock %}

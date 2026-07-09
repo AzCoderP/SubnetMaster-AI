@@ -1,0 +1,496 @@
+/* Topology Container */
+.topology-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.topology-workspace {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 1.5rem;
+}
+
+.canvas-wrapper {
+    position: relative;
+    background: #1a1a2e;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #334155;
+}
+
+.canvas-controls {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    display: flex;
+    gap: 0.5rem;
+    z-index: 10;
+}
+
+.canvas-controls button {
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.canvas-controls button:hover {
+    border-color: #38bdf8;
+    color: #38bdf8;
+}
+
+.view-mode-badge {
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #64748b;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+}
+
+#topologyCanvas {
+    width: 100%;
+    height: 480px;
+    display: block;
+}
+
+.canvas-tooltip {
+    position: absolute;
+    display: none;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-size: 0.85rem;
+    pointer-events: none;
+    z-index: 100;
+    min-width: 180px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.canvas-tooltip .tt-header {
+    font-weight: 600;
+    color: #f8fafc;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #334155;
+}
+
+.canvas-tooltip .tt-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.3rem;
+    color: #94a3b8;
+}
+
+.canvas-tooltip .tt-row .mono {
+    font-family: 'JetBrains Mono', monospace;
+    color: #38bdf8;
+}
+
+.canvas-tooltip .tt-bar-container {
+    height: 4px;
+    background: #334155;
+    border-radius: 2px;
+    margin-top: 0.5rem;
+    overflow: hidden;
+}
+
+.canvas-tooltip .tt-bar {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s;
+}
+
+/* Stats Panel */
+.stats-panel {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.panel-title {
+    font-size: 1rem;
+    color: #f8fafc;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.text-accent { color: #38bdf8; }
+
+/* Radial Progress */
+.radial-progress-container {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 1.5rem;
+}
+
+.radial-svg {
+    transform: rotate(-90deg);
+}
+
+.radial-bg {
+    fill: none;
+    stroke: #334155;
+    stroke-width: 8;
+}
+
+.radial-bar {
+    fill: none;
+    stroke: #38bdf8;
+    stroke-width: 8;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.8s ease-out;
+}
+
+.radial-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+.pct-value {
+    display: block;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.pct-sub {
+    display: block;
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+/* Metrics Grid */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.metric-card {
+    background: #0f172a;
+    border-radius: 8px;
+    padding: 0.75rem;
+    text-align: center;
+}
+
+.metric-card.full-width {
+    grid-column: span 2;
+}
+
+.metric-title {
+    display: block;
+    font-size: 0.7rem;
+    color: #64748b;
+    margin-bottom: 0.3rem;
+}
+
+.metric-value {
+    display: block;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.text-blue { color: #38bdf8; }
+.text-green { color: #22c55e; }
+.text-amber { color: #f59e0b; }
+
+.network-scope-box {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+    text-align: center;
+}
+
+.scope-label {
+    display: block;
+    font-size: 0.7rem;
+    color: #64748b;
+    margin-bottom: 0.3rem;
+}
+
+.scope-value {
+    font-family: 'JetBrains Mono', monospace;
+    color: #38bdf8;
+    font-weight: 500;
+}
+
+/* --- Overlap Detector UI Matrix --- */
+.overlap-detector-card {
+    border-radius: 10px;
+    padding: 1rem;
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Təhlükəsiz Şəbəkə Durumu (Yaşıl Neon) */
+.secure-shield {
+    background: rgba(16, 185, 129, 0.05);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    color: #34d399;
+}
+
+/* Konflikt Durumu (Kritik Qırmızı Pulsasiya) */
+.danger-pulse {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #f87171;
+    animation: radar-glow 2s infinite ease-in-out;
+}
+
+.detector-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.status-icon {
+    font-size: 1.5rem;
+}
+
+.detector-title h4 {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.detector-title p {
+    margin: 0;
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+
+.conflict-list {
+    background-color: rgba(15, 23, 42, 0.6);
+    border-radius: 6px;
+    padding: 0.6rem;
+    font-size: 0.8rem;
+    border-left: 3px solid #ef4444;
+}
+
+.conflict-list ul {
+    margin: 0.25rem 0 0 0;
+    padding-left: 1.2rem;
+    color: #cbd5e1;
+}
+
+.conflict-list code {
+    font-family: 'JetBrains Mono', monospace;
+    background-color: #1e293b;
+    padding: 0.1rem 0.3rem;
+    border-radius: 4px;
+    color: #f87171;
+}
+
+.bad-segment {
+    font-weight: 600;
+    color: #ef4444;
+}
+
+/* Radar Pulsasiya Animasiyası */
+@keyframes radar-glow {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.4); }
+    50% { box-shadow: 0 0 15px 3px rgba(239, 68, 68, 0.4); border-color: rgba(239, 68, 68, 0.8); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.4); }
+}
+
+/* Data Section */
+.topology-data-section {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.section-title {
+    font-size: 1rem;
+    color: #f8fafc;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.table-scroll-wrapper {
+    overflow-x: auto;
+}
+
+.subnet-topo-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.subnet-topo-table th {
+    background: #0f172a;
+    padding: 0.75rem;
+    text-align: left;
+    color: #64748b;
+    font-weight: 500;
+    border-bottom: 1px solid #334155;
+    white-space: nowrap;
+}
+
+.subnet-topo-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #334155;
+    color: #e2e8f0;
+}
+
+.subnet-topo-table tr:hover td {
+    background: #ffffff08;
+}
+
+.subnet-topo-table tr.selected-highlight td {
+    background: #38bdf820;
+    border-left: 3px solid #38bdf8;
+}
+
+.mono-text {
+    font-family: 'JetBrains Mono', monospace;
+    color: #38bdf8;
+}
+
+.small-text {
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+
+.subnet-index-badge {
+    background: #0f172a;
+    border: 1px solid #334155;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+
+.util-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.status-green {
+    background: #22c55e20;
+    color: #22c55e;
+}
+
+.status-yellow {
+    background: #f59e0b20;
+    color: #f59e0b;
+}
+
+.status-red {
+    background: #ef444420;
+    color: #ef4444;
+}
+
+.btn-row-copy {
+    background: transparent;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    transition: all 0.2s;
+}
+
+.btn-row-copy:hover {
+    border-color: #38bdf8;
+    color: #38bdf8;
+}
+
+/* CLI Section */
+.topology-cli-section {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.cli-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #334155;
+}
+
+.cli-header h3 {
+    font-size: 1rem;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.cli-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-cli-action {
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.btn-cli-action:hover {
+    border-color: #38bdf8;
+    color: #38bdf8;
+}
+
+.cli-container {
+    padding: 1rem 1.5rem;
+    max-height: 400px;
+    overflow: auto;
+}
+
+.cli-container pre {
+    margin: 0;
+}
+
+.cli-container code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: #4ade80;
+    white-space: pre;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .topology-workspace {
+        grid-template-columns: 1fr;
+    }
+}

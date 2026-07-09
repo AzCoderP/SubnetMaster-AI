@@ -1,0 +1,518 @@
+{% extends "base.html" %}
+{% block title %}My Study Notes — Memorization Tool | SubnetMaster AI{% endblock %}
+
+{% block head_extra %}
+<style>
+.notes-container {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 20px;
+}
+@media (max-width: 900px) {
+    .notes-container { grid-template-columns: 1fr; }
+}
+.notes-sidebar {
+    background: var(--md3-surface);
+    border: 1px solid var(--md3-outline-variant);
+    border-radius: var(--radius-large);
+    padding: 16px;
+    height: fit-content;
+}
+.notes-list {
+    max-height: 420px;
+    overflow-y: auto;
+}
+.note-item {
+    padding: 10px 12px;
+    border-radius: var(--radius-medium);
+    margin-bottom: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all .15s;
+}
+.note-item:hover { background: var(--md3-surface-variant); }
+.note-item.active {
+    background: var(--md3-primary-container);
+    border-color: var(--md3-primary);
+    color: var(--md3-on-primary-container);
+}
+.note-item .title { font-weight: 600; font-size: 0.95rem; }
+.note-item .meta { font-size: 0.75rem; opacity: 0.7; margin-top: 2px; }
+
+.notes-main {
+    background: var(--md3-surface);
+    border: 1px solid var(--md3-outline-variant);
+    border-radius: var(--radius-large);
+    padding: 24px;
+}
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 180px;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+#note-content {
+    width: 100%;
+    min-height: 220px;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.memorize-panel {
+    margin-top: 24px;
+    border-top: 1px solid var(--md3-outline-variant);
+    padding-top: 20px;
+}
+.flashcard {
+    background: #0f172a;
+    color: #e0f2fe;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 12px;
+    min-height: 90px;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+}
+.flashcard .label {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font-size: 0.7rem;
+    background: rgba(255,255,255,0.1);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+.flashcard.hidden { filter: blur(6px); }
+.flashcard.hidden:hover { filter: blur(2px); }
+
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero" style="margin-bottom: 20px;">
+    <div class="hero-content" style="text-align: left;">
+        <h1><i class="fas fa-sticky-note"></i> My Study Notes</h1>
+        <p class="subtitle">Write notes, organize by topic, and use interactive memorize mode to actually remember them.</p>
+    </div>
+</div>
+
+<div class="notes-container">
+    <!-- Sidebar -->
+    <div class="notes-sidebar">
+        <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom:12px;">
+            <strong>Your Notes</strong>
+            <button class="btn-secondary" style="padding:4px 10px; font-size:0.8rem;" onclick="newNote()">
+                <i class="fas fa-plus"></i> New
+            </button>
+        </div>
+
+        <div class="notes-list" id="notes-list">
+            <!-- Populated by JS -->
+        </div>
+
+        <div style="margin-top:16px; font-size:0.75rem; color:var(--md3-on-surface-variant);">
+            Notes are saved in your session.<br>
+            Use Export to keep them permanently.
+        </div>
+    </div>
+
+    <!-- Main Editor -->
+    <div class="notes-main">
+        <div id="editor-area">
+            <div class="form-row">
+                <div>
+                    <label>Title</label>
+                    <input type="text" id="note-title" placeholder="e.g. OSPF DR Election" oninput="markDirty()">
+                </div>
+                <div>
+                    <label>Topic</label>
+                    <select id="note-topic" onchange="markDirty()">
+                        {% for key, label in topic_labels.items() %}
+                        <option value="{{ key }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <label>Notes / Key Points (use new lines for bullets)</label>
+            <textarea id="note-content" placeholder="Write your notes here...
+
+• Key point one
+• Key point two with explanation" oninput="markDirty()"></textarea>
+
+            <div class="actions">
+                <button class="btn-primary" onclick="saveNote()">
+                    <i class="fas fa-save"></i> Save Note
+                </button>
+                <button class="btn-secondary" onclick="deleteCurrentNote()" style="background:#fee2e2; color:#b91c1c;">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+                <button class="btn-secondary" onclick="startMemorize()">
+                    <i class="fas fa-brain"></i> Memorize Mode
+                </button>
+                <button class="btn-secondary" onclick="generateQuizFromNote()">
+                    <i class="fas fa-question-circle"></i> Generate Quiz
+                </button>
+                <button class="btn-secondary" onclick="exportToAnki()">
+                    <i class="fas fa-file-export"></i> Export to Anki
+                </button>
+                <button class="btn-secondary" onclick="exportNotes()">
+                    <i class="fas fa-download"></i> Export JSON
+                </button>
+                <label class="btn-secondary" style="cursor:pointer;">
+                    <i class="fas fa-upload"></i> Import
+                    <input type="file" id="import-file" accept=".json" onchange="importNotes(event)" style="display:none;">
+                </label>
+            </div>
+        </div>
+
+        <!-- Memorize Panel (hidden by default) -->
+        <div id="memorize-panel" class="memorize-panel" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0;"><i class="fas fa-brain"></i> Memorize: <span id="memo-title"></span></h3>
+                <button class="btn-secondary" onclick="exitMemorize()">Exit</button>
+            </div>
+
+            <div id="flashcards-container" style="margin-top:16px;"></div>
+
+            <div class="actions" style="margin-top:12px;">
+                <button class="btn-primary" onclick="shuffleFlashcards()">
+                    <i class="fas fa-random"></i> Shuffle &amp; Quiz
+                </button>
+                <button class="btn-secondary" onclick="revealAll()">
+                    Reveal All
+                </button>
+                <button class="btn-secondary" onclick="hideAll()">
+                    Hide All
+                </button>
+            </div>
+            <small style="display:block; margin-top:8px; color:var(--md3-on-surface-variant);">Click any card to toggle visibility. Great for active recall.</small>
+        </div>
+    </div>
+</div>
+
+<script>
+let notes = [];
+let currentNoteId = null;
+let dirty = false;
+
+function loadNotesFromServer() {
+    // For now we use inline data passed from server
+    // In real use this would fetch /notes/data
+    notes = {{ notes|tojson }};
+    renderNotesList();
+}
+
+function renderNotesList() {
+    const container = document.getElementById('notes-list');
+    container.innerHTML = '';
+
+    if (notes.length === 0) {
+        container.innerHTML = '<div style="padding:12px; color:#64748b; font-size:0.85rem;">No notes yet. Click "New" to start.</div>';
+        return;
+    }
+
+    notes.forEach(note => {
+        const div = document.createElement('div');
+        div.className = 'note-item' + (note.id === currentNoteId ? ' active' : '');
+        div.innerHTML = `
+            <div class="title">${note.title || 'Untitled'}</div>
+            <div class="meta">${note.topic || 'general'} • ${note.updated ? new Date(note.updated).toLocaleDateString() : ''}</div>
+        `;
+        div.onclick = () => loadNote(note.id);
+        container.appendChild(div);
+    });
+}
+
+function newNote() {
+    currentNoteId = 'new-' + Date.now();
+    document.getElementById('note-title').value = '';
+    document.getElementById('note-topic').value = 'subnetting';
+    document.getElementById('note-content').value = '';
+    document.getElementById('memorize-panel').style.display = 'none';
+    document.getElementById('editor-area').style.display = 'block';
+    dirty = false;
+}
+
+function loadNote(id) {
+    const note = notes.find(n => n.id === id);
+    if (!note) return;
+
+    currentNoteId = id;
+    document.getElementById('note-title').value = note.title || '';
+    document.getElementById('note-topic').value = note.topic || 'general';
+    document.getElementById('note-content').value = note.content || '';
+    document.getElementById('memorize-panel').style.display = 'none';
+    document.getElementById('editor-area').style.display = 'block';
+    renderNotesList();
+    dirty = false;
+}
+
+function markDirty() {
+    dirty = true;
+}
+
+function saveNote() {
+    const title = document.getElementById('note-title').value.trim() || 'Untitled Note';
+    const topic = document.getElementById('note-topic').value;
+    const content = document.getElementById('note-content').value;
+
+    if (!content.trim()) {
+        alert("Please write some content for the note.");
+        return;
+    }
+
+    const now = new Date().toISOString();
+
+    if (currentNoteId && currentNoteId.toString().startsWith('new-')) {
+        // new note
+        const newNote = {
+            id: Date.now(),
+            title: title,
+            topic: topic,
+            content: content,
+            created: now,
+            updated: now
+        };
+        notes.push(newNote);
+        currentNoteId = newNote.id;
+    } else {
+        // update existing
+        const existing = notes.find(n => n.id === currentNoteId);
+        if (existing) {
+            existing.title = title;
+            existing.topic = topic;
+            existing.content = content;
+            existing.updated = now;
+        }
+    }
+
+    // Send to server
+    fetch('/notes/save', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({notes: notes})
+    });
+
+    renderNotesList();
+    dirty = false;
+    alert("Note saved!");
+}
+
+function deleteCurrentNote() {
+    if (!currentNoteId) return;
+    if (!confirm("Delete this note?")) return;
+
+    notes = notes.filter(n => n.id !== currentNoteId);
+    fetch('/notes/save', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({notes: notes})
+    });
+
+    currentNoteId = null;
+    document.getElementById('note-title').value = '';
+    document.getElementById('note-content').value = '';
+    renderNotesList();
+}
+
+function startMemorize() {
+    const content = document.getElementById('note-content').value.trim();
+    if (!content) {
+        alert("Write some notes first!");
+        return;
+    }
+
+    const title = document.getElementById('note-title').value || 'Untitled';
+    document.getElementById('memo-title').textContent = title;
+    document.getElementById('editor-area').style.display = 'none';
+    document.getElementById('memorize-panel').style.display = 'block';
+
+    // Create flashcards from lines
+    const lines = content.split('\n').filter(l => l.trim());
+    const container = document.getElementById('flashcards-container');
+    container.innerHTML = '';
+
+    window.currentCards = lines;
+
+    lines.forEach((line, idx) => {
+        const card = document.createElement('div');
+        card.className = 'flashcard';
+        card.innerHTML = `
+            <div class="label">Point ${idx+1}</div>
+            <div class="content">${line}</div>
+        `;
+        card.onclick = () => {
+            card.classList.toggle('hidden');
+        };
+        container.appendChild(card);
+    });
+}
+
+function shuffleFlashcards() {
+    const container = document.getElementById('flashcards-container');
+    const cards = Array.from(container.children);
+    cards.sort(() => Math.random() - 0.5);
+    container.innerHTML = '';
+    cards.forEach(c => {
+        c.classList.add('hidden');
+        container.appendChild(c);
+    });
+}
+
+function revealAll() {
+    document.querySelectorAll('#flashcards-container .flashcard').forEach(c => c.classList.remove('hidden'));
+}
+
+function hideAll() {
+    document.querySelectorAll('#flashcards-container .flashcard').forEach(c => c.classList.add('hidden'));
+}
+
+function exitMemorize() {
+    document.getElementById('memorize-panel').style.display = 'none';
+    document.getElementById('editor-area').style.display = 'block';
+}
+
+function exportNotes() {
+    const data = JSON.stringify(notes, null, 2);
+    const blob = new Blob([data], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'my_subnetmaster_notes.json';
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function importNotes(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const imported = JSON.parse(e.target.result);
+            if (Array.isArray(imported)) {
+                notes = imported;
+                fetch('/notes/save', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({notes: notes})
+                });
+                renderNotesList();
+                alert('Notes imported!');
+            }
+        } catch(err) {
+            alert('Invalid notes file.');
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+}
+
+// NEW: Generate simple practice quiz from current note
+function generateQuizFromNote() {
+    const content = document.getElementById('note-content').value.trim();
+    const title = document.getElementById('note-title').value || 'Note';
+    
+    if (!content) {
+        alert("Write some notes first!");
+        return;
+    }
+
+    // Simple extraction: take lines as "front" and ask for meaning
+    const lines = content.split('\n').filter(l => l.trim().length > 8);
+    if (lines.length < 2) {
+        alert("Add more bullet points for good quiz questions.");
+        return;
+    }
+
+    const quizItems = lines.slice(0, 6).map((line, i) => ({
+        question: `What does this mean in your notes?`,
+        hint: line.length > 60 ? line.substring(0, 57) + '...' : line,
+        answer: line
+    }));
+
+    let html = `<h3>Quick Quiz from: ${title}</h3>`;
+    quizItems.forEach((item, idx) => {
+        html += `
+            <div style="margin-bottom:18px; border:1px solid #334155; padding:12px; border-radius:8px;">
+                <div><strong>Q${idx+1}:</strong> ${item.question}</div>
+                <div style="margin:6px 0; font-style:italic; color:#64748b;">Hint: ${item.hint}</div>
+                <button onclick="this.nextElementSibling.style.display='block'; this.style.display='none'" class="btn-secondary" style="font-size:0.8rem;">Show Answer</button>
+                <div style="display:none; margin-top:8px; background:#0f172a; padding:8px; border-radius:6px;">${item.answer}</div>
+            </div>
+        `;
+    });
+    html += `<button class="btn-primary" onclick="this.closest('.memorize-panel').remove()">Close Quiz</button>`;
+
+    const panel = document.createElement('div');
+    panel.className = 'memorize-panel';
+    panel.style.marginTop = '20px';
+    panel.innerHTML = html;
+    
+    document.getElementById('editor-area').appendChild(panel);
+}
+
+// NEW: Export current note (or all) to Anki format (tab separated)
+function exportToAnki() {
+    const currentTitle = document.getElementById('note-title').value.trim();
+    const currentContent = document.getElementById('note-content').value.trim();
+    
+    let ankiText = '';
+    
+    if (currentTitle && currentContent) {
+        // Export current note as one card
+        const front = currentTitle;
+        const back = currentContent.replace(/\n/g, '<br>');
+        ankiText += `${front}\t${back}\n`;
+    } else {
+        // Export all notes
+        notes.forEach(n => {
+            const front = n.title || 'Note';
+            const back = (n.content || '').replace(/\n/g, '<br>');
+            ankiText += `${front}\t${back}\n`;
+        });
+    }
+
+    if (!ankiText) {
+        alert("No content to export.");
+        return;
+    }
+
+    const blob = new Blob([ankiText], {type: 'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'subnetmaster_notes_anki.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+    
+    alert("Anki import file downloaded! In Anki: File → Import → choose this file and set separator to Tab.");
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+    loadNotesFromServer();
+
+    // Keyboard save
+    document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+            e.preventDefault();
+            saveNote();
+        }
+    });
+
+    // Auto save every 30s if dirty
+    setInterval(() => {
+        if (dirty && currentNoteId) {
+            saveNote();
+        }
+    }, 30000);
+});
+</script>
+{% endblock %}

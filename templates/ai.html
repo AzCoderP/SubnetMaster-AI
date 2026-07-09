@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero">
+    <div class="hero-content">
+        <h1>{{ t.ai_assistant }}</h1>
+        <p class="subtitle">Network architecture haqqında suallar verin</p>
+    </div>
+</div>
+
+<div class="card">
+    {% if results %}
+    <div class="alert info">
+        <i class="fas fa-info-circle"></i>
+        {{ t.plan_loaded }} — {{ results|length }} {{ t.departments_for }} AI kontekst bilir.
+    </div>
+    {% else %}
+    <div class="alert warning">
+        <i class="fas fa-exclamation-triangle"></i>
+        {{ t.no_calculation }}
+    </div>
+    {% endif %}
+
+    <div id="chat-box"></div>
+
+    <div class="chat-input">
+        <input type="text"
+               id="question"
+               placeholder="{{ t.ask_question }}"
+               onkeydown="if(event.key==='Enter') sendQuestion()">
+        <button class="btn-primary" onclick="sendQuestion()">
+            <i class="fas fa-paper-plane"></i>
+            {{ t.send }}
+        </button>
+    </div>
+</div>
+
+<script>
+async function sendQuestion() {
+    const input = document.getElementById("question");
+    const q = input.value.trim();
+    if (!q) return;
+
+    const box = document.getElementById("chat-box");
+
+    // İstifadəçi sualını göstər
+    box.innerHTML += `
+        <div class="msg user">${q}</div>
+    `;
+    input.value = "";
+
+    // Gözləmə mesajı
+    const loading = document.createElement("div");
+    loading.className = "msg ai loading";
+    loading.innerHTML = '<i class="fas fa-robot"></i> {{ t.ai_thinking }}';
+    box.appendChild(loading);
+    box.scrollTop = box.scrollHeight;
+
+    // AI-a göndər
+    const res  = await fetch("/ai/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q })
+    });
+    const data = await res.json();
+
+    // Cavabı göstər
+    loading.className  = "msg ai";
+    loading.innerHTML = data.answer.replace(/\n/g, '<br>');
+    box.scrollTop = box.scrollHeight;
+}
+</script>
+
+{% endblock %}

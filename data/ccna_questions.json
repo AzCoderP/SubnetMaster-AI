@@ -1,0 +1,2744 @@
+{
+  "title": "CCNA 200-301 Exam Prep",
+  "exam_code": "200-301",
+  "total_available": 953,
+  "question_count": 165,
+  "topics": [
+    "general",
+    "ipv6",
+    "routing",
+    "security",
+    "subnetting",
+    "switching",
+    "tcp_ip",
+    "wan",
+    "wireless"
+  ],
+  "questions": [
+    {
+      "id": 19,
+      "question": "What are two reasons that cause late collisions to increment on an Ethernet interface? (Choose two.)",
+      "options": {
+        "A": "when Carrier Sense Multiple Access/Collision Detection is used",
+        "B": "when one side of the connection is congured for half-duplex",
+        "C": "when the sending device waits 15 seconds before sending the frame again",
+        "D": "when a collision occurs after the 32nd byte of a frame has been transmitted"
+      },
+      "answer": "B",
+      "explanation": "E A late collision is de\u0000ned as any collision that occurs after the \u0000rst 512 bits (or 64th byte) of the frame have been transmitted. The usual possible causes are full- duplex/half-duplex mismatch, exceeded Ethernet cable length limits, or defective hardware such as incorrect cabling, non-compliant number of hubs in the network, or a bad NIC. Late collisions should never occur in a properly designed Ethernet network. They usually occur when Ethernet cables are too long or when there are too many",
+      "topic": "general",
+      "source": "200-301-premium",
+      "fingerprint": "178eae62a77e6e2e",
+      "difficulty": 3,
+      "quiz_id": 1,
+      "has_exhibit": false
+    },
+    {
+      "id": 25,
+      "question": "Several new coverage cells are required to improve the Wi-Fi network of an organization. Which two standard designs are recommended? (Choose two.)",
+      "options": {
+        "A": "5GHz provides increased network capacity with up to 23 nonoverlapping channels.",
+        "B": "5GHz channel selection requires an autonomous access point.",
+        "C": "Cells that overlap one another are congured to use nonoverlapping channels.",
+        "D": "Adjacent cells with overlapping channels use a repeater access point."
+      },
+      "answer": "C",
+      "explanation": "E",
+      "topic": "general",
+      "source": "200-301-premium",
+      "fingerprint": "fb2e740f642597ed",
+      "difficulty": 4,
+      "quiz_id": 2,
+      "has_exhibit": false
+    },
+    {
+      "id": 27,
+      "question": "What are two differences between optical-ber cabling and copper cabling? (Choose two.)",
+      "options": {
+        "A": "A BNC connector is used for ber connections",
+        "B": "The glass core component is encased in a cladding",
+        "C": "The data can pass through the cladding",
+        "D": "Light is transmitted through the core of the ber"
+      },
+      "answer": "B",
+      "explanation": "D",
+      "topic": "general",
+      "source": "200-301-premium",
+      "fingerprint": "3e024bd0a6b2b2de",
+      "difficulty": 3,
+      "quiz_id": 3,
+      "has_exhibit": false
+    },
+    {
+      "id": 39,
+      "question": "A device detects two stations transmitting frames at the same time. This condition occurs after the rst 64 bytes of the frame is received. Which interface counter increments?",
+      "options": {
+        "A": "runt",
+        "B": "collision",
+        "C": "late collision",
+        "D": "CRC"
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "general",
+      "source": "200-301-premium",
+      "fingerprint": "59a8d85767ef1875",
+      "difficulty": 3,
+      "quiz_id": 4,
+      "has_exhibit": false
+    },
+    {
+      "id": 41,
+      "question": "Using direct sequence spread spectrum, which three 2.4-GHz channels are used to limit collisions?",
+      "options": {
+        "A": "5, 6, 7",
+        "B": "1, 2, 3",
+        "C": "1, 6, 11",
+        "D": "1, 5, 10"
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "general",
+      "source": "200-301-premium",
+      "fingerprint": "de1ef71b0debe011",
+      "difficulty": 2,
+      "quiz_id": 5,
+      "has_exhibit": false
+    },
+    {
+      "id": 46,
+      "question": "For what two purposes does the Ethernet protocol use physical addresses?",
+      "options": {
+        "A": "to uniquely identify devices at Layer 2",
+        "B": "to allow communication with devices on a different network",
+        "C": "to differentiate a Layer 2 frame from a Layer 3 packet",
+        "D": "to establish a priority system to determine which device gets to transmit rst"
+      },
+      "answer": "A",
+      "explanation": "E",
+      "topic": "general",
+      "source": "200-301-premium",
+      "fingerprint": "d7778479b5160c4c",
+      "difficulty": 2,
+      "quiz_id": 6,
+      "has_exhibit": false
+    },
+    {
+      "id": 48,
+      "question": "Which component of an Ethernet frame is used to notify a host that trac is coming?",
+      "options": {
+        "A": "start of frame delimiter",
+        "B": "Type eld",
+        "C": "preamble",
+        "D": "Data eld"
+      },
+      "answer": "C",
+      "explanation": "Preamble is a 7 Byte \u0000eld in the Ethernet frame which helps to receiver to know that it is an actual data (Ethernet Frame) and not some random noise in the transmission medium. It acts like a doorbell telling about the incoming data.",
+      "topic": "general",
+      "source": "200-301-premium",
+      "fingerprint": "bb6c563680a9b8b6",
+      "difficulty": 2,
+      "quiz_id": 7,
+      "has_exhibit": false
+    },
+    {
+      "id": 50,
+      "question": "Which two statements about the purpose of the OSI model are accurate? (Choose two.)",
+      "options": {
+        "A": "Denes the network functions that occur at each layer",
+        "B": "Facilitates an understanding of how information travels throughout a network",
+        "C": "Changes in one layer do not impact other layer",
+        "D": "Ensures reliable data delivery through its layered approach"
+      },
+      "answer": "A",
+      "explanation": "B",
+      "topic": "general",
+      "source": "200-301-premium",
+      "fingerprint": "c9609b54058a59e2",
+      "difficulty": 3,
+      "quiz_id": 8,
+      "has_exhibit": false
+    },
+    {
+      "id": 64,
+      "question": "What are two functions of a server on a network? (Choose two.)",
+      "options": {
+        "A": "handles requests from multiple workstations at the same time",
+        "B": "achieves redundancy by exclusively using virtual server clustering",
+        "C": "housed solely in a data center that is dedicated to a single client achieves redundancy by exclusively using virtual server clustering",
+        "D": "runs the same operating system in order to communicate with other servers"
+      },
+      "answer": "A",
+      "explanation": "E",
+      "topic": "general",
+      "source": "200-301-premium",
+      "fingerprint": "d4585e192377f6ad",
+      "difficulty": 3,
+      "quiz_id": 9,
+      "has_exhibit": false
+    },
+    {
+      "id": 65,
+      "question": "Which function is performed by the collapsed core layer in a two-tier architecture?",
+      "options": {
+        "A": "enforcing routing policies",
+        "B": "marking interesting trac for data policies",
+        "C": "applying security policies",
+        "D": "attaching users to the edge of the network"
+      },
+      "answer": "A",
+      "explanation": "",
+      "topic": "general",
+      "source": "200-301-premium",
+      "fingerprint": "459890ec42762b25",
+      "difficulty": 2,
+      "quiz_id": 10,
+      "has_exhibit": false
+    },
+    {
+      "id": 67,
+      "question": "Which two functions are performed by the core layer in a three-tier architecture? (Choose two.)",
+      "options": {
+        "A": "Provide uninterrupted forwarding service",
+        "B": "Inspect packets for malicious activity",
+        "C": "Ensure timely data transfer between layers",
+        "D": "Provide direct connectivity for end user devices"
+      },
+      "answer": "A",
+      "explanation": "C Reference: https://www.mcmcse.com/cisco/guides/hierarchical_model.shtml",
+      "topic": "general",
+      "source": "200-301-premium",
+      "fingerprint": "1534d77c68c8707d",
+      "difficulty": 3,
+      "quiz_id": 11,
+      "has_exhibit": false
+    },
+    {
+      "id": 10,
+      "question": "Which command automatically generates an IPv6 address from a specied IPv6 prex and MAC address of an interface?",
+      "options": {
+        "A": "ipv6 address dhcp",
+        "B": "ipv6 address 2001:DB8:5:112::/64 eui-64",
+        "C": "ipv6 address autocong",
+        "D": "ipv6 address 2001:DB8:5:112::2/64 link-local"
+      },
+      "answer": "C",
+      "explanation": "The גipv6 address autocon\u0000gגcommand causes the device to perform IPv6 stateless address auto-con\u0000guration to discover pre\u0000xes on the link and then to add the EUI-64 based addresses to the interface. Addresses are con\u0000gured depending on the pre\u0000xes received in Router Advertisement (RA) messages. The device will listen for RA messages which are transmitted periodically from the router (DHCP Server). This RA message allows a host to create a global IPv6 address from: ג¢ Its interface identi\u0000er (EUI",
+      "topic": "ipv6",
+      "source": "200-301-premium",
+      "fingerprint": "60239bacf057e7a9",
+      "difficulty": 2,
+      "quiz_id": 34,
+      "has_exhibit": false
+    },
+    {
+      "id": 11,
+      "question": "When conguring IPv6 on an interface, which two IPv6 multicast groups are joined? (Choose two.)",
+      "options": {
+        "A": "2000::/3",
+        "B": "2002::5",
+        "C": "FC00::/7",
+        "D": "FF02::1"
+      },
+      "answer": "D",
+      "explanation": "E When an interface is con\u0000gured with IPv6 address, it automatically joins the all nodes (FF02::1) and solicited-node (FF02::1:FFxx:xxxx) multicast groups. The all- node group is used to communicate with all interfaces on the local link, and the solicited-nodes multicast group is required for link-layer address resolution. Routers also join a third multicast group, the all-routers group (FF02::2). Reference: https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipv6/con\u0000guration/xe-3s/ipv6-xe-36s-bo",
+      "topic": "ipv6",
+      "source": "200-301-premium",
+      "fingerprint": "942a74c9dd63c33c",
+      "difficulty": 3,
+      "quiz_id": 35,
+      "has_exhibit": false
+    },
+    {
+      "id": 17,
+      "question": "Which IPv6 address type provides communication between subnets and cannot route on the Internet?",
+      "options": {
+        "A": "link-local",
+        "B": "unique local",
+        "C": "multicast",
+        "D": "global unicast"
+      },
+      "answer": "B",
+      "explanation": "A IPv6 Unique Local Address is an IPv6 address in the block FC00::/7. It is the approximate IPv6 counterpart of the IPv4 private address. It is not routable on the global Internet. Note: In the past, Site-local addresses (FEC0::/10) are equivalent to private IP addresses in IPv4 but now they are deprecated. Link-local addresses only used for communications within the local subnet. It is usually created dynamically using a link-local pre\u0000x of FE80::/10 and a 64-bit interface identi\u0000er (based on 4",
+      "topic": "ipv6",
+      "source": "200-301-premium",
+      "fingerprint": "a7c50e38ba30e118",
+      "difficulty": 2,
+      "quiz_id": 36,
+      "has_exhibit": false
+    },
+    {
+      "id": 18,
+      "question": "Which IPv6 address block sends packets to a group address rather than a single address?",
+      "options": {
+        "A": "2000::/3",
+        "B": "FC00::/7",
+        "C": "FE80::/10",
+        "D": "FF00::/8"
+      },
+      "answer": "D",
+      "explanation": "FF00::/8 is used for IPv6 multicast and this is the IPv6 type of address the question wants to ask. FE80::/10 range is used for link-local addresses. Link-local addresses only used for communications within the local subnetwork (automatic address con\u0000guration, neighbor discovery, router discovery, and by many routing protocols). It is only valid on the current subnet. It is usually created dynamically using a link-local pre\u0000x of FE80::/10 and a 64-bit interface identi\u0000er (based on 48-bit MAC add",
+      "topic": "ipv6",
+      "source": "200-301-premium",
+      "fingerprint": "4e76a97d8561c633",
+      "difficulty": 2,
+      "quiz_id": 37,
+      "has_exhibit": false
+    },
+    {
+      "id": 24,
+      "question": "Which action must be taken to assign a global unicast IPv6 address on an interface that is derived from the MAC address of that interface?",
+      "options": {
+        "A": "explicitly assign a link-local address",
+        "B": "disable the EUI-64 bit process",
+        "C": "enable SLAAC on an interface",
+        "D": "congure a stateful DHCPv6 server on the network"
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "ipv6",
+      "source": "200-301-premium",
+      "fingerprint": "de70a2b527bfa278",
+      "difficulty": 3,
+      "quiz_id": 38,
+      "has_exhibit": false
+    },
+    {
+      "id": 29,
+      "question": "Which IPv6 address block forwards packets to a multicast address rather than a unicast address?",
+      "options": {
+        "A": "2000::/3",
+        "B": "FC00::/7",
+        "C": "FE80::/10",
+        "D": "FF00::/12"
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "ipv6",
+      "source": "200-301-premium",
+      "fingerprint": "ded3116d36e4d49b",
+      "difficulty": 2,
+      "quiz_id": 39,
+      "has_exhibit": false
+    },
+    {
+      "id": 32,
+      "question": "Which type of IPv6 address is publicly routable in the same way as IPv4 public addresses?",
+      "options": {
+        "A": "multicast",
+        "B": "unique local",
+        "C": "link-local",
+        "D": "global unicast"
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "ipv6",
+      "source": "200-301-premium",
+      "fingerprint": "20d3893657c39798",
+      "difficulty": 2,
+      "quiz_id": 40,
+      "has_exhibit": false
+    },
+    {
+      "id": 60,
+      "question": "What is the binary pattern of unique ipv6 unique local address?",
+      "options": {
+        "A": "00000000",
+        "B": "11111100",
+        "C": "11111111",
+        "D": "11111101"
+      },
+      "answer": "B",
+      "explanation": "A IPv6 Unique Local Address is an IPv6 address in the block FC00::/7, which means that IPv6 Unique Local addresses begin with 7 bits with exact binary pattern as 1111 110 -> Answer B is correct. Note: IPv6 Unique Local Address is the approximate IPv6 counterpart of the IPv4 private address. It is not routable on the global Internet.",
+      "topic": "ipv6",
+      "source": "200-301-premium",
+      "fingerprint": "868954267811b04e",
+      "difficulty": 2,
+      "quiz_id": 41,
+      "has_exhibit": false
+    },
+    {
+      "id": 94,
+      "question": "Why was the RFC 1918 address space dened?",
+      "options": {
+        "A": "conserve public IPv4 addressing",
+        "B": "support the NAT protocol",
+        "C": "preserve public IPv6 address space",
+        "D": "reduce instances of overlapping IP addresses"
+      },
+      "answer": "A",
+      "explanation": "",
+      "topic": "ipv6",
+      "source": "200-301-premium",
+      "fingerprint": "1c78de939afbb2fc",
+      "difficulty": 2,
+      "quiz_id": 42,
+      "has_exhibit": false
+    },
+    {
+      "id": 98,
+      "question": "A network administrator is setting up a new IPv6 network using the 64-bit address 2001:0EB8:00C1:2200:0001:0000:0000:0331/64. To simplify the conguration, the administrator has decided to compress the address. Which IP address must the administrator congure?",
+      "options": {
+        "A": "ipv6 address 2001:EB8:C1:22:1::331/64",
+        "B": "ipv6 address 21:EB8:C1:2200:1::331/64",
+        "C": "ipv6 address 2001:EB8:C1:2200:1:0000:331/64",
+        "D": "ipv6 address 2001:EB8:C1:2200:1::331/64"
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "ipv6",
+      "source": "200-301-premium",
+      "fingerprint": "afa05c5e07bf4bd3",
+      "difficulty": 3,
+      "quiz_id": 43,
+      "has_exhibit": false
+    },
+    {
+      "id": 105,
+      "question": "Which type of IPv6 address is similar to a unicast address but is assigned to multiple devices on the same network at the same time?",
+      "options": {
+        "A": "global unicast address",
+        "B": "link-local address",
+        "C": "anycast address",
+        "D": "multicast address"
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "ipv6",
+      "source": "200-301-premium",
+      "fingerprint": "7a76f425eb16eb45",
+      "difficulty": 3,
+      "quiz_id": 44,
+      "has_exhibit": false
+    },
+    {
+      "id": 1,
+      "question": "Refer to the exhibit. Which type of route does R1 use to reach host 10.10.13.10/32?",
+      "options": {
+        "A": "default route",
+        "B": "network route",
+        "C": "host route",
+        "D": "oating static route"
+      },
+      "answer": "B",
+      "explanation": "",
+      "topic": "routing",
+      "source": "200-301-premium",
+      "fingerprint": "fb11c2013c0e197a",
+      "difficulty": 4,
+      "quiz_id": 56,
+      "image": "ccna_exhibits/q_1.png",
+      "has_exhibit": true
+    },
+    {
+      "id": 31,
+      "question": "What are two descriptions of three-tier network topologies? (Choose two.)",
+      "options": {
+        "A": "The distribution layer runs Layer 2 and Layer 3 technologies",
+        "B": "The network core is designed to maintain continuous connectivity when devices fail",
+        "C": "The access layer manages routing between devices in different domains",
+        "D": "The core layer maintains wired connections for each host"
+      },
+      "answer": "A",
+      "explanation": "B",
+      "topic": "routing",
+      "source": "200-301-premium",
+      "fingerprint": "1126cb296246f8dc",
+      "difficulty": 3,
+      "quiz_id": 57,
+      "has_exhibit": false
+    },
+    {
+      "id": 49,
+      "question": "You are conguring your edge routers interface with a public IP address for Internet connectivity. The router needs to obtain the IP address from the service provider dynamically. Which command is needed on interface FastEthernet 0/0 to accomplish this?",
+      "options": {
+        "A": "ip default-gateway",
+        "B": "ip route",
+        "C": "ip default-network",
+        "D": "ip address dhcp"
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "routing",
+      "source": "200-301-premium",
+      "fingerprint": "3ccb17dbc259036c",
+      "difficulty": 3,
+      "quiz_id": 58,
+      "has_exhibit": false
+    },
+    {
+      "id": 52,
+      "question": "Which technique can you use to route IPv6 trac over an IPv4 infrastructure?",
+      "options": {
+        "A": "NAT",
+        "B": "6 to 4 tunneling",
+        "C": "L2TPv3",
+        "D": "dual-stack"
+      },
+      "answer": "B",
+      "explanation": "",
+      "topic": "routing",
+      "source": "200-301-premium",
+      "fingerprint": "db11a7420b8d12e6",
+      "difficulty": 2,
+      "quiz_id": 59,
+      "has_exhibit": false
+    },
+    {
+      "id": 54,
+      "question": "Which two statements are true about the command ip route 172.16.3.0 255.255.255.0 192.168.2.4? (Choose two.)",
+      "options": {
+        "A": "It establishes a static route to the 172.16.3.0 network.",
+        "B": "It establishes a static route to the 192.168.2.0 network.",
+        "C": "It congures the router to send any trac for an unknown destination to the 172.16.3.0 network.",
+        "D": "It congures the router to send any trac for an unknown destination out the interface with the address 192.168.2.4."
+      },
+      "answer": "A",
+      "explanation": "E",
+      "topic": "routing",
+      "source": "200-301-premium",
+      "fingerprint": "40a8f28e5344af01",
+      "difficulty": 4,
+      "quiz_id": 60,
+      "has_exhibit": false
+    },
+    {
+      "id": 55,
+      "question": "What are two benets of private IPv4 IP addresses? (Choose two.)",
+      "options": {
+        "A": "They are routed the same as public IP addresses.",
+        "B": "They are less costly than public IP addresses.",
+        "C": "They can be assigned to devices without Internet connections.",
+        "D": "They eliminate the necessity for NAT policies."
+      },
+      "answer": "B",
+      "explanation": "C",
+      "topic": "routing",
+      "source": "200-301-premium",
+      "fingerprint": "2070fe2609930c41",
+      "difficulty": 3,
+      "quiz_id": 61,
+      "has_exhibit": false
+    },
+    {
+      "id": 57,
+      "question": "Which two goals reasons to implement private IPv4 addressing on your network? (Choose two.)",
+      "options": {
+        "A": "Comply with PCI regulations",
+        "B": "Conserve IPv4 address",
+        "C": "Reduce the size of the forwarding table on network routers",
+        "D": "Reduce the risk of a network security breach"
+      },
+      "answer": "B",
+      "explanation": "D",
+      "topic": "routing",
+      "source": "200-301-premium",
+      "fingerprint": "298e27bcbfed05d2",
+      "difficulty": 3,
+      "quiz_id": 62,
+      "has_exhibit": false
+    },
+    {
+      "id": 59,
+      "question": "Which two WAN architecture options help a business scalability and reliability for the network? (Choose two.)",
+      "options": {
+        "A": "asychronous routing",
+        "B": "single-homed branches",
+        "C": "dual-homed branches",
+        "D": "static routing"
+      },
+      "answer": "C",
+      "explanation": "E Reference: https://www.cisco.com/c/dam/en/us/td/docs/nsite/wan_optimization/WANoptSolutionGd.pdf",
+      "topic": "routing",
+      "source": "200-301-premium",
+      "fingerprint": "c8024d13729ef43f",
+      "difficulty": 3,
+      "quiz_id": 63,
+      "has_exhibit": false
+    },
+    {
+      "id": 62,
+      "question": "Refer to the exhibit. When PC1 sends a packet to PC2, the packet has which source and destination IP address when it arrives at interface Gi0/0 on router R2?",
+      "options": {
+        "A": "source 192.168.10.10 and destination 10.10.2.2",
+        "B": "source 192.168.20.10 and destination 192.168.20.1",
+        "C": "source 192.168.10.10 and destination 192.168.20.10",
+        "D": "source 10.10.1.1 and destination 10.10.2.2"
+      },
+      "answer": "C",
+      "explanation": "The source and destination IP addresses of the packets are unchanged on all the way. Only source and destination MAC addresses are changed.",
+      "topic": "routing",
+      "source": "200-301-premium",
+      "fingerprint": "d3d89c5cad10ae5a",
+      "difficulty": 4,
+      "quiz_id": 64,
+      "has_exhibit": true,
+      "image": "ccna_exhibits/q_62.png"
+    },
+    {
+      "id": 73,
+      "question": "Which networking function occurs on the data plane?",
+      "options": {
+        "A": "processing inbound SSH management trac",
+        "B": "sending and receiving OSPF Hello packets",
+        "C": "facilitates spanning-tree elections",
+        "D": "forwarding remote client/server trac"
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "routing",
+      "source": "200-301-premium",
+      "fingerprint": "3cfe4c9fe23bebc4",
+      "difficulty": 2,
+      "quiz_id": 65,
+      "has_exhibit": false
+    },
+    {
+      "id": 76,
+      "question": "A network engineer must congure the router R1 GigabitEthernet1/1 interface to connect to the router R2 GigabitEthernet1/1 interface. For the conguration to be applied, the engineer must compress the address 2001:0db8:0000:0000:0500:000a:400F:583B. Which command must be issued on the interface?",
+      "options": {
+        "A": "ipv6 address 2001::db8:0000::500:a:400F:583B",
+        "B": "ipv6 address 2001:db8:0::500:a:4F:583B",
+        "C": "ipv6 address 2001:db8::500:a:400F:583B",
+        "D": "ipv6 address 2001:0db8::5:a:4F:583B"
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "routing",
+      "source": "200-301-premium",
+      "fingerprint": "8b098b42b26d27c9",
+      "difficulty": 3,
+      "quiz_id": 66,
+      "has_exhibit": false
+    },
+    {
+      "id": 106,
+      "question": "What is a characteristic of private IPv4 addressing?",
+      "options": {
+        "A": "composed of up to 65,536 available addresses",
+        "B": "issued by IANA in conjunction with an autonomous system number",
+        "C": "used without tracking or registration",
+        "D": "traverse the Internet when an outbound ACL is applied"
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "security",
+      "source": "200-301-premium",
+      "fingerprint": "0235aecf7e69c47c",
+      "difficulty": 2,
+      "quiz_id": 89,
+      "has_exhibit": false
+    },
+    {
+      "id": 124,
+      "question": "Which protocol uses the SSL?",
+      "options": {
+        "A": "SSH",
+        "B": "HTTPS",
+        "C": "HTTP",
+        "D": "Telnet"
+      },
+      "answer": "B",
+      "explanation": "",
+      "topic": "security",
+      "source": "200-301-premium",
+      "fingerprint": "d2c142148b17bf34",
+      "difficulty": 2,
+      "quiz_id": 90,
+      "has_exhibit": false
+    },
+    {
+      "id": 231,
+      "question": "How do AAA operations compare regarding user identication, user services, and access control?",
+      "options": {
+        "A": "Authorization provides access control, and authentication tracks user services",
+        "B": "Authentication identies users, and accounting tracks user services",
+        "C": "Accounting tracks user services, and authentication provides access control",
+        "D": "Authorization identies users, and authentication provides access control"
+      },
+      "answer": "B",
+      "explanation": "",
+      "topic": "security",
+      "source": "200-301-premium",
+      "fingerprint": "5917c2dd0a0bc24f",
+      "difficulty": 2,
+      "quiz_id": 91,
+      "has_exhibit": false
+    },
+    {
+      "id": 236,
+      "question": "Which two conditions must be met before SSH operates normally on a Cisco IOS switch? (Choose two.)",
+      "options": {
+        "A": "IP routing must be enabled on the switch.",
+        "B": "A console password must be congured on the switch.",
+        "C": "Telnet must be disabled on the switch.",
+        "D": "The switch must be running a k9 (crypto) IOS image."
+      },
+      "answer": "D",
+      "explanation": "E Reference: https://www.cisco.com/c/en/us/support/docs/security-vpn/secure-shell-ssh/4145-ssh.html",
+      "topic": "security",
+      "source": "200-301-premium",
+      "fingerprint": "996dc6e4b16b33d9",
+      "difficulty": 3,
+      "quiz_id": 92,
+      "has_exhibit": false
+    },
+    {
+      "id": 432,
+      "question": "Refer to the exhibit. Trac sourced from the loopback0 interface is trying to connect via ssh to the host at 10.0.1.15. What is the next hop to the destination address?",
+      "options": {
+        "A": "192.168.0.7",
+        "B": "192.168.0.4",
+        "C": "192.168.0.40",
+        "D": "192.168.3.5"
+      },
+      "answer": "A",
+      "explanation": "The router will choose the route will the longest matching pre\u0000x, in this case that is 10.0.1.0.28.",
+      "topic": "security",
+      "source": "200-301-premium",
+      "fingerprint": "d46b7814cae9a045",
+      "difficulty": 5,
+      "quiz_id": 93,
+      "has_exhibit": true,
+      "image": "ccna_exhibits/q_432.png"
+    },
+    {
+      "id": 512,
+      "question": "Which command can you enter to allow Telnet to be supported in addition to SSH?",
+      "options": {
+        "A": "transport input telnet ssh",
+        "B": "transport input telnet",
+        "C": "no transport input telnet",
+        "D": "privilege level 15"
+      },
+      "answer": "A",
+      "explanation": "",
+      "topic": "security",
+      "source": "200-301-premium",
+      "fingerprint": "3d1cd8175ae6f56c",
+      "difficulty": 2,
+      "quiz_id": 94,
+      "has_exhibit": false
+    },
+    {
+      "id": 550,
+      "question": "What facilitates a Telnet connection between devices by entering the device name?",
+      "options": {
+        "A": "SNMP",
+        "B": "DNS lookup",
+        "C": "syslog",
+        "D": "NTP"
+      },
+      "answer": "B",
+      "explanation": "",
+      "topic": "security",
+      "source": "200-301-premium",
+      "fingerprint": "b9d619500c6774b5",
+      "difficulty": 2,
+      "quiz_id": 95,
+      "has_exhibit": false
+    },
+    {
+      "id": 584,
+      "question": "An engineer is conguring SSH version 2 exclusively on the R1 router. What is the minimum conguration required to permit remote management using the cryptographic protocol?",
+      "options": {
+        "A": "hostname R1 service password-encryption crypto key generate rsa general-keys modulus 1024 username cisco privilege 15 password 0",
+        "B": "hostname R1 ip domain name cisco crypto key generate rsa general-keys modulus 1024 username cisco privilege 15 password 0 cisco123",
+        "C": "hostname R1 crypto key generate rsa general-keys modulus 1024 username cisco privilege 15 password 0 cisco123 ip ssh version 2 line vty",
+        "D": "hostname R1 ip domain name cisco crypto key generate rsa general-keys modulus 1024 username cisco privilege 15 password 0 cisco123"
+      },
+      "answer": "B",
+      "explanation": "",
+      "topic": "security",
+      "source": "200-301-premium",
+      "fingerprint": "9fcc8a88e1fa081a",
+      "difficulty": 3,
+      "quiz_id": 96,
+      "has_exhibit": false
+    },
+    {
+      "id": 587,
+      "question": "Which remote access protocol provides unsecured remote CLI access?",
+      "options": {
+        "A": "console",
+        "B": "Telnet",
+        "C": "SSH",
+        "D": "Bash"
+      },
+      "answer": "B",
+      "explanation": "",
+      "topic": "security",
+      "source": "200-301-premium",
+      "fingerprint": "d365b859778b0419",
+      "difficulty": 2,
+      "quiz_id": 97,
+      "has_exhibit": false
+    },
+    {
+      "id": 606,
+      "question": "Which effect does the aaa new-model conguration command have?",
+      "options": {
+        "A": "It enables AAA services on the device.",
+        "B": "It congures the device to connect to a RADIUS server for AAA.",
+        "C": "It associates a RADIUS server to the group.",
+        "D": "It congures a local user on the device."
+      },
+      "answer": "A",
+      "explanation": "",
+      "topic": "security",
+      "source": "200-301-premium",
+      "fingerprint": "f3e8cbe0d0b65c23",
+      "difficulty": 2,
+      "quiz_id": 98,
+      "has_exhibit": false
+    },
+    {
+      "id": 612,
+      "question": "What is the difference between AAA authentication and authorization?",
+      "options": {
+        "A": "Authentication identies and veries a user who is attempting to access a system, and authorization controls the tasks the user performs.",
+        "B": "Authentication controls the system processes a user accesses, and authorization logs the activities the user initiates.",
+        "C": "Authentication veries a username and password, and authorization handles the communication between the authentication agent and the",
+        "D": "Authentication identies a user who is attempting to access a system, and authorization validates the user's password."
+      },
+      "answer": "A",
+      "explanation": "AAA stands for Authentication, Authorization and Accounting. ✑ Authentication: Specify who you are (usually via login username & password) ✑ Authorization: Specify what actions you can do, what resource you can access ✑ Accounting: Monitor what you do, how long you do it (can be used for billing and auditing) An example of AAA is shown below: ✑ Authentication: גI am a normal user. My username/password is user_tom/learnforeverג€ ✑ Authorization: גuser_tom can access LearnCCNA server via HTTP and ",
+      "topic": "security",
+      "source": "200-301-premium",
+      "fingerprint": "454e9f1b303b67cf",
+      "difficulty": 2,
+      "quiz_id": 99,
+      "has_exhibit": false
+    },
+    {
+      "id": 2,
+      "question": "Refer to the exhibit. Which prex does Router1 use for trac to Host A?",
+      "options": {
+        "A": "10.10.10.0/28",
+        "B": "10.10.13.0/25",
+        "C": "10.10.13.144/28",
+        "D": "10.10.13.208/29"
+      },
+      "answer": "D",
+      "explanation": "The pre\u0000x with גlongest pre\u0000xגwill be matched \u0000rst, in this case is ג29/€ג.€",
+      "topic": "subnetting",
+      "source": "200-301-premium",
+      "fingerprint": "3366721d947be6c0",
+      "difficulty": 3,
+      "quiz_id": 122,
+      "image": "ccna_exhibits/q_2.png",
+      "has_exhibit": true
+    },
+    {
+      "id": 14,
+      "question": "An engineer must congure a /30 subnet between two routes. Which usable IP address and subnet mask combination meets this criteria?",
+      "options": {
+        "A": "interface e0/0 description to XX-AXXX:XXXXX ip address 10.2.1.3 255.255.255.252",
+        "B": "interface e0/0 description to XX-AXXX:XXXXX ip address 192.168.1.1 255.255.255.248",
+        "C": "interface e0/0 description to XX-AXXX:XXXXX ip address 172.16.1.4 255.255.255.248",
+        "D": "interface e0/0 description to XX-AXXX:XXXXX ip address 209.165.201.2 225.255.255.252"
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "subnetting",
+      "source": "200-301-premium",
+      "fingerprint": "f75c5bf232c57f89",
+      "difficulty": 3,
+      "quiz_id": 123,
+      "has_exhibit": false
+    },
+    {
+      "id": 15,
+      "question": "Which network allows devices to communicate without the need to access the Internet?",
+      "options": {
+        "A": "172.9.0.0/16",
+        "B": "172.28.0.0/16",
+        "C": "192.0.0.0/8",
+        "D": "209.165.201.0/24"
+      },
+      "answer": "B",
+      "explanation": "This question asks about the private ranges of IPv4 addresses. The private ranges of each class of IPv4 are listed below: Class A private IP address ranges from 10.0.0.0 to 10.255.255.255 Class B private IP address ranges from 172.16.0.0 to 172.31.255.255 Class C private IP address ranges from 192.168.0.0 to 192.168.255.255 Only the network 172.28.0.0/16 belongs to the private IP address (of class B).",
+      "topic": "subnetting",
+      "source": "200-301-premium",
+      "fingerprint": "03d12152ecdb179a",
+      "difficulty": 2,
+      "quiz_id": 124,
+      "has_exhibit": false
+    },
+    {
+      "id": 16,
+      "question": "Refer to the exhibit. Which statement explains the conguration error message that is received?",
+      "options": {
+        "A": "It belongs to a private IP address range.",
+        "B": "The router does not support /28 mask.",
+        "C": "It is a network IP address.",
+        "D": "It is a broadcast IP address."
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "subnetting",
+      "source": "200-301-premium",
+      "fingerprint": "e1398af76cc35244",
+      "difficulty": 3,
+      "quiz_id": 125,
+      "image": "ccna_exhibits/q_16.png",
+      "has_exhibit": true
+    },
+    {
+      "id": 34,
+      "question": "A corporate oce uses four oors in a building. ✑ Floor 1 has 24 users. ✑ Floor 2 has 29 users. Floor 3 has 28 users. ✑ Floor 4 has 22 users. Which subnet summarizes and gives the most ecient distribution of IP addresses for the router conguration?",
+      "options": {
+        "A": "192.168.0.0/24 as summary and 192.168.0.0/28 for each oor",
+        "B": "192.168.0.0/23 as summary and 192.168.0.0/25 for each oor",
+        "C": "192.168.0.0/25 as summary and 192.168.0.0/27 for each oor",
+        "D": "192.168.0.0/26 as summary and 192.168.0.0/29 for each oor"
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "subnetting",
+      "source": "200-301-premium",
+      "fingerprint": "932b939c0949adda",
+      "difficulty": 3,
+      "quiz_id": 126,
+      "has_exhibit": false
+    },
+    {
+      "id": 35,
+      "question": "Refer to the exhibit. An engineer must add a subnet for a new oce that will add 20 users to the network. Which IPv4 network and subnet mask combination does the engineer assign to minimize wasting addresses?",
+      "options": {
+        "A": "10.10.225.48 255.255.255.240",
+        "B": "10.10.225.32 255.255.255.240",
+        "C": "10.10.225.48 255.255.255.224",
+        "D": "10.10.225.32 255.255.255.224"
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "subnetting",
+      "source": "200-301-premium",
+      "fingerprint": "c85c8721366049d1",
+      "difficulty": 4,
+      "quiz_id": 127,
+      "image": "ccna_exhibits/q_35.png",
+      "has_exhibit": true
+    },
+    {
+      "id": 37,
+      "question": "An oce has 8 oors with approximately 30-40 users per oor. One subnet must be used. Which command must be congured on the router Switched Virtual Interface to use address space eciently?",
+      "options": {
+        "A": "ip address 192.168.0.0 255.255.0.0",
+        "B": "ip address 192.168.0.0 255.255.254.0",
+        "C": "ip address 192.168.0.0 255.255.255.128",
+        "D": "ip address 192.168.0.0 255.255.255.224"
+      },
+      "answer": "B",
+      "explanation": "",
+      "topic": "subnetting",
+      "source": "200-301-premium",
+      "fingerprint": "5f909281767ead15",
+      "difficulty": 3,
+      "quiz_id": 128,
+      "has_exhibit": false
+    },
+    {
+      "id": 45,
+      "question": "What is the destination MAC address of a broadcast frame?",
+      "options": {
+        "A": "00:00:0c:07:ac:01",
+        "B": "ff:ff:ff:ff:ff:ff",
+        "C": "43:2e:08:00:00:0c",
+        "D": "00:00:0c:43:2e:08"
+      },
+      "answer": "B",
+      "explanation": "",
+      "topic": "subnetting",
+      "source": "200-301-premium",
+      "fingerprint": "817fb275bd1d311d",
+      "difficulty": 2,
+      "quiz_id": 129,
+      "has_exhibit": false
+    },
+    {
+      "id": 66,
+      "question": "What is the primary function of a Layer 3 device?",
+      "options": {
+        "A": "to transmit wireless trac between hosts",
+        "B": "to analyze trac and drop unauthorized trac from the Internet",
+        "C": "to forward trac within the same broadcast domain",
+        "D": "to pass trac between different networks"
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "subnetting",
+      "source": "200-301-premium",
+      "fingerprint": "499eea9855b667bb",
+      "difficulty": 2,
+      "quiz_id": 130,
+      "has_exhibit": false
+    },
+    {
+      "id": 81,
+      "question": "In which situation is private IPv4 addressing appropriate for a new subnet on the network of an organization?",
+      "options": {
+        "A": "The network has multiple endpoint listeners, and it is desired to limit the number of broadcasts.",
+        "B": "The ISP requires the new subnet to be advertised to the Internet for web services.",
+        "C": "There is limited unique address space, and trac on the new subnet will stay local within the organization.",
+        "D": "Trac on the subnet must traverse a site-to-site VPN to an outside organization."
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "subnetting",
+      "source": "200-301-premium",
+      "fingerprint": "37dc511cec8e0cef",
+      "difficulty": 2,
+      "quiz_id": 131,
+      "has_exhibit": false
+    },
+    {
+      "id": 109,
+      "question": "Refer to the exhibit. Each router must be congured with the last usable IP address in the subnet. Which conguration fullls this requirement?",
+      "options": {
+        "A": "R7# interface FastEthernet1/0 ip address 10.88.31.127 255.255.255.192 R8# interface FastEthernet0/0 ip address 10.19.63.95",
+        "B": "R7# interface FastEthernet1/0 ip address 10.88.31.126 255.255.255.240 R8# interface FastEthernet0/0 ip address 10.19.63.94",
+        "C": "R7# interface FastEthernet1/0 ip address 10.88.31.127 255.255.255.240 R8# interface FastEthernet0/0 ip address 10.19.63.95",
+        "D": "R7# interface FastEthernet1/0 ip address 10.88.31.126 255.255.255.192 R8# interface FastEthernet0/0 ip address 10.19.63.94"
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "subnetting",
+      "source": "200-301-premium",
+      "fingerprint": "1cf91e328b6f11b4",
+      "difficulty": 4,
+      "quiz_id": 132,
+      "image": "ccna_exhibits/q_109.png",
+      "has_exhibit": true
+    },
+    {
+      "id": 4,
+      "question": "A frame that enters a switch fails the Frame Check Sequence. Which two interface counters are incremented? (Choose two.)",
+      "options": {
+        "A": "input errors",
+        "B": "frame",
+        "C": "giants",
+        "D": "CRC"
+      },
+      "answer": "A",
+      "explanation": "D Whenever the physical transmission has problems, the receiving device might receive a frame whose bits have changed values. These frames do not pass the error detection logic as implemented in the FCS \u0000eld in the Ethernet trailer. The receiving device discards the frame and counts it as some kind of input error. Cisco switches list this error as a CRC error. Cyclic redundancy check (CRC) is a term related to how the FCS math detects an error. The גinput errorsגincludes runts, giants, no buffer",
+      "topic": "switching",
+      "source": "200-301-premium",
+      "fingerprint": "e1da2993f39b233f",
+      "difficulty": 3,
+      "quiz_id": 155,
+      "image": "ccna_exhibits/q_4.png",
+      "has_exhibit": true
+    },
+    {
+      "id": 8,
+      "question": "In which way does a spine-and-leaf architecture allow for scalability in a network when additional access ports are required?",
+      "options": {
+        "A": "A spine switch and a leaf switch can be added with redundant connections between them.",
+        "B": "A spine switch can be added with at least 40 GB uplinks.",
+        "C": "A leaf switch can be added with connections to every spine switch.",
+        "D": "A leaf switch can be added with a single connection to a core spine switch."
+      },
+      "answer": "C",
+      "explanation": "Spine-leaf architecture is typically deployed as two layers: spines (such as an aggregation layer), and leaves (such as an access layer). Spine- leaf topologies provide high-bandwidth, low-latency, nonblocking server-to-server connectivity. Leaf (aggregation) switches are what provide devices access to the fabric (the network of spine and leaf switches) and are typically deployed at the top of the rack. Generally, devices connect to the leaf switches. Devices can include servers, Layer 4-7 servi",
+      "topic": "switching",
+      "source": "200-301-premium",
+      "fingerprint": "4c0ef2236f78eba8",
+      "difficulty": 3,
+      "quiz_id": 156,
+      "has_exhibit": false
+    },
+    {
+      "id": 9,
+      "question": "What identies the functionality of virtual machines?",
+      "options": {
+        "A": "The hypervisor communicates on Layer 3 without the need for additional resources.",
+        "B": "Each hypervisor supports a single virtual machine and a single software switch.",
+        "C": "The hypervisor virtualizes physical components including CPU, memory, and storage.",
+        "D": "Virtualized servers run eciently when physically connected to a switch that is separate from the hypervisor."
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "switching",
+      "source": "200-301-premium",
+      "fingerprint": "9f851b6e79ec9c8e",
+      "difficulty": 2,
+      "quiz_id": 157,
+      "has_exhibit": false
+    },
+    {
+      "id": 13,
+      "question": "What is the default behavior of a Layer 2 switch when a frame with an unknown destination MAC address is received?",
+      "options": {
+        "A": "The Layer 2 switch forwards the packet and adds the destination MAC address to its MAC address table.",
+        "B": "The Layer 2 switch sends a copy of a packet to CPU for destination MAC address learning.",
+        "C": "The Layer 2 switch oods packets to all ports except the receiving port in the given VLAN.",
+        "D": "The Layer 2 switch drops the received frame."
+      },
+      "answer": "C",
+      "explanation": "If the destination MAC address is not in the CAM table (unknown destination MAC address), the switch sends the frame out all other ports that are in the same VLAN as the received frame. This is called \u0000ooding. It does not \u0000ood the frame out the same port on which the frame was received.",
+      "topic": "switching",
+      "source": "200-301-premium",
+      "fingerprint": "c667ca63c1ba2cb4",
+      "difficulty": 2,
+      "quiz_id": 158,
+      "has_exhibit": false
+    },
+    {
+      "id": 21,
+      "question": "Which action is taken by switch port enabled for PoE power classication override?",
+      "options": {
+        "A": "If a monitored port exceeds the maximum administrative value for power, the port is shutdown and err-disabled.",
+        "B": "When a powered device begins drawing power from a PoE switch port, a syslog message is generated.",
+        "C": "As power usage on a PoE switch port is checked, data ow to the connected device is temporarily paused.",
+        "D": "If a switch determines that a device is using less than the minimum congured power, it assumes the device has failed and disconnects it."
+      },
+      "answer": "A",
+      "explanation": "PoE monitoring and policing compares the power consumption on ports with the administrative maximum value (either a con\u0000gured maximum value or the port's default value). If the power consumption on a monitored port exceeds the administrative maximum value, the following actions occur: - A syslog message is issued. - The monitored port is shut down and error-disabled. - The allocated power is freed. Reference: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst6500/ios/12-2SX/con\u0000guration",
+      "topic": "switching",
+      "source": "200-301-premium",
+      "fingerprint": "1729109f57d6eb6b",
+      "difficulty": 2,
+      "quiz_id": 159,
+      "has_exhibit": false
+    },
+    {
+      "id": 22,
+      "question": "What occurs to frames during the process of frame ooding?",
+      "options": {
+        "A": "Frames are sent to all ports, including those that are assigned to other VLANs.",
+        "B": "Frames are sent to every port on the switch that has a matching entry in MAC address table.",
+        "C": "Frames are sent to every port on the switch in the same VLAN except from the originating port.",
+        "D": "Frames are sent to every port on the switch in the same VLAN."
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "switching",
+      "source": "200-301-premium",
+      "fingerprint": "30f162198ce18261",
+      "difficulty": 2,
+      "quiz_id": 160,
+      "has_exhibit": false
+    },
+    {
+      "id": 28,
+      "question": "How does CAPWAP communicate between an access point in local mode and a WLC?",
+      "options": {
+        "A": "The access point must not be connected to the wired network, as it would create a loop",
+        "B": "The access point must be connected to the same switch as the WLC",
+        "C": "The access point must directly connect to the WLC using a copper cable",
+        "D": "The access point has the ability to link to any switch in the network, assuming connectivity to the WLC"
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "switching",
+      "source": "200-301-premium",
+      "fingerprint": "1302a6625009a7d9",
+      "difficulty": 2,
+      "quiz_id": 161,
+      "has_exhibit": false
+    },
+    {
+      "id": 33,
+      "question": "What is the expected outcome when an EUI-64 address is generated?",
+      "options": {
+        "A": "The interface ID is congured as a random 64-bit value",
+        "B": "The characters FE80 are inserted at the beginning of the MAC address of the interface",
+        "C": "The seventh bit of the original MAC address of the interface is inverted",
+        "D": "The MAC address of the interface is used as the interface ID without modication"
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "switching",
+      "source": "200-301-premium",
+      "fingerprint": "1edf266ebc3bbd7e",
+      "difficulty": 2,
+      "quiz_id": 162,
+      "has_exhibit": false
+    },
+    {
+      "id": 36,
+      "question": "What is a characteristic of spine-and-leaf architecture?",
+      "options": {
+        "A": "Each link between leaf switches allows for higher bandwidth.",
+        "B": "It provides greater predictability on STP blocked ports.",
+        "C": "It provides variable latency.",
+        "D": "Each device is separated by the same number of hops."
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "switching",
+      "source": "200-301-premium",
+      "fingerprint": "5f61f0b6e5a0d93b",
+      "difficulty": 2,
+      "quiz_id": 163,
+      "has_exhibit": false
+    },
+    {
+      "id": 40,
+      "question": "Refer to the exhibit. Which outcome is expected when PC_A sends data to PC_B after their initial communication?",
+      "options": {
+        "A": "The source MAC address is changed.",
+        "B": "The destination MAC address is replaced with ffff.ffff.ffff.",
+        "C": "The source and destination MAC addresses remain the same.",
+        "D": "The switch rewrites the source and destination MAC addresses with its own."
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "switching",
+      "source": "200-301-premium",
+      "fingerprint": "e801ffe3d47a1a74",
+      "difficulty": 3,
+      "quiz_id": 164,
+      "has_exhibit": true,
+      "image": "ccna_exhibits/q_40.png"
+    },
+    {
+      "id": 51,
+      "question": "Which three statements about MAC addresses are correct? (Choose three.)",
+      "options": {
+        "A": "To communicate with other devices on a network, a network device must have a unique MAC address",
+        "B": "The MAC address is also referred to as the IP address",
+        "C": "The MAC address of a device must be congured in the Cisco IOS CLI by a user with administrative privileges",
+        "D": "A MAC address contains two main components, the rst of which identies the manufacturer of the hardware and the second of which"
+      },
+      "answer": "A",
+      "explanation": "DE",
+      "topic": "switching",
+      "source": "200-301-premium",
+      "fingerprint": "c20514df7224d683",
+      "difficulty": 2,
+      "quiz_id": 165,
+      "has_exhibit": false
+    },
+    {
+      "id": 6,
+      "question": "How do TCP and UDP differ in the way that they establish a connection between two endpoints?",
+      "options": {
+        "A": "TCP uses the three-way handshake, and UDP does not guarantee message delivery.",
+        "B": "TCP uses synchronization packets, and UDP uses acknowledgment packets.",
+        "C": "UDP provides reliable message transfer, and TCP is a connectionless protocol.",
+        "D": "UDP uses SYN, SYN ACK, and FIN bits in the frame header while TCP uses SYN, SYN ACK, and ACK bits."
+      },
+      "answer": "A",
+      "explanation": "",
+      "topic": "tcp_ip",
+      "source": "200-301-premium",
+      "fingerprint": "da4462501364295e",
+      "difficulty": 2,
+      "quiz_id": 188,
+      "has_exhibit": false
+    },
+    {
+      "id": 26,
+      "question": "How do TCP and UDP differ in the way they provide reliability for delivery of packets?",
+      "options": {
+        "A": "TCP does not guarantee delivery or error checking to ensure that there is no corruption of data, UDP provides message acknowledgement",
+        "B": "TCP provides ow control to avoid overwhelming a receiver by sending too many packets at once, UDP sends packets to the receiver in a",
+        "C": "TCP is a connectionless protocol that does not provide reliable delivery of data; UDP is a connection-oriented protocol that uses",
+        "D": "TCP uses windowing to deliver packets reliably; UDP provides reliable message transfer between hosts by establishing a three-way"
+      },
+      "answer": "B",
+      "explanation": "",
+      "topic": "tcp_ip",
+      "source": "200-301-premium",
+      "fingerprint": "c616b5b3d46667cd",
+      "difficulty": 2,
+      "quiz_id": 189,
+      "has_exhibit": false
+    },
+    {
+      "id": 30,
+      "question": "What is the difference regarding reliability and communication type between TCP and UDP?",
+      "options": {
+        "A": "TCP is reliable and is a connectionless protocol; UDP is not reliable and is a connection-oriented protocol.",
+        "B": "TCP is not reliable and is a connectionless protocol; UDP is reliable and is a connection-oriented protocol.",
+        "C": "TCP is not reliable and is a connection-oriented protocol; UDP is reliable and is a connectionless protocol.",
+        "D": "TCP is reliable and is a connection-oriented protocol; UDP is not reliable and is a connectionless protocol."
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "tcp_ip",
+      "source": "200-301-premium",
+      "fingerprint": "89bbb8e3988c6ce9",
+      "difficulty": 2,
+      "quiz_id": 190,
+      "has_exhibit": false
+    },
+    {
+      "id": 42,
+      "question": "How do TCP and UDP differ in the way they guarantee packet delivery?",
+      "options": {
+        "A": "TCP uses retransmissions, acknowledgment, and parity checks, and UDP uses cyclic redundancy checks only",
+        "B": "TCP uses two-dimensional parity checks, checksums, and cyclic redundancy checks, and UDP uses retransmissions only",
+        "C": "TCP uses checksum, acknowledgements, and retransmissions, and UDP uses checksums only",
+        "D": "TCP uses checksum, parity checks, and retransmissions, and UDP uses acknowledgements only"
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "tcp_ip",
+      "source": "200-301-premium",
+      "fingerprint": "da36da2b9b873c0b",
+      "difficulty": 2,
+      "quiz_id": 191,
+      "has_exhibit": false
+    },
+    {
+      "id": 56,
+      "question": "What are two benets that the UDP protocol provide for application trac? (Choose two.)",
+      "options": {
+        "A": "UDP trac has lower overhead than TCP trac",
+        "B": "UDP provides a built-in recovery mechanism to retransmit lost packets",
+        "C": "The CTL eld in the UDP packet header enables a three-way handshake to establish the connection",
+        "D": "UDP maintains the connection state to provide more stable connections than TCP"
+      },
+      "answer": "A",
+      "explanation": "E",
+      "topic": "tcp_ip",
+      "source": "200-301-premium",
+      "fingerprint": "e1a169e1451a6127",
+      "difficulty": 3,
+      "quiz_id": 192,
+      "has_exhibit": false
+    },
+    {
+      "id": 63,
+      "question": "What is the same for both copper and ber interfaces when using SFP modules?",
+      "options": {
+        "A": "They support an inline optical attenuator to enhance signal strength",
+        "B": "They accommodate single-mode and multi-mode in a single module",
+        "C": "They provide minimal interruption to services by being hot-swappable",
+        "D": "They offer reliable bandwidth up to 100 Mbps in half duplex mode"
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "tcp_ip",
+      "source": "200-301-premium",
+      "fingerprint": "cfd31287ef7a5c0f",
+      "difficulty": 2,
+      "quiz_id": 193,
+      "has_exhibit": false
+    },
+    {
+      "id": 69,
+      "question": "A manager asks a network engineer to advise which cloud service models are used so employees do not have to waste their time installing, managing, and updating software that is only used occasionally. Which cloud service model does the engineer recommend?",
+      "options": {
+        "A": "infrastructure-as-a-service",
+        "B": "platform-as-a-service",
+        "C": "business process as service to support different types of service",
+        "D": "software-as-a-service"
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "tcp_ip",
+      "source": "200-301-premium",
+      "fingerprint": "d56a4b0e327ccbcb",
+      "difficulty": 3,
+      "quiz_id": 194,
+      "has_exhibit": false
+    },
+    {
+      "id": 74,
+      "question": "Under which condition is TCP preferred over UDP?",
+      "options": {
+        "A": "UDP is used when low latency is optimal, and TCP is used when latency is tolerable.",
+        "B": "TCP is used when dropped data is more acceptable, and UDP is used when data is accepted out-of-order.",
+        "C": "TCP is used when data reliability is critical, and UDP is used when missing packets are acceptable.",
+        "D": "UDP is used when data is highly interactive, and TCP is used when data is time-sensitive."
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "tcp_ip",
+      "source": "200-301-premium",
+      "fingerprint": "edd019dc356896b7",
+      "difficulty": 2,
+      "quiz_id": 195,
+      "has_exhibit": false
+    },
+    {
+      "id": 75,
+      "question": "Refer to the exhibit. Shortly after SiteA was connected to SiteB over a new single-mode ber path, users at SiteA report intermittent connectivity issues with applications hosted at SiteB. What is the cause of the intermittent connectivity issue?",
+      "options": {
+        "A": "Interface errors are incrementing.",
+        "B": "High usage is causing high latency.",
+        "C": "An incorrect SFP media type was used at SiteA.",
+        "D": "The sites were connected with the wrong cable type."
+      },
+      "answer": "A",
+      "explanation": "The only indicator of any issues here is the reliability 166/255 on SiteA. When the input and output errors increase, they affect the reliability counter. This indicates how likely it is that a packet can be delivered or received successfully. Reliability is calculated like this: reliability = number of packets / number of total frames. The value of 255 is the highest value meaning that the interface is very reliable at the moment. The calculation above is done every 5 minutes.",
+      "topic": "tcp_ip",
+      "source": "200-301-premium",
+      "fingerprint": "0da797845f2ee59d",
+      "difficulty": 4,
+      "quiz_id": 196,
+      "image": "ccna_exhibits/q_75.png",
+      "has_exhibit": true
+    },
+    {
+      "id": 84,
+      "question": "What is the difference in data transmission delivery and reliability between TCP and UDP?",
+      "options": {
+        "A": "TCP transmits data at a higher rate and ensures packet delivery. UDP retransmits lost data to ensure applications receive the data on the",
+        "B": "TCP requires the connection to be established before transmitting data. UDP transmits data at a higher rate without ensuring packet",
+        "C": "UDP sets up a connection between both devices before transmitting data. TCP uses the three-way handshake to transmit data with a",
+        "D": "UDP is used for multicast and broadcast communication. TCP is used for unicast communication and transmits data at a higher rate with"
+      },
+      "answer": "B",
+      "explanation": "UDP speeds up transmissions by enabling the transfer of data before an agreement is provided by the receiving party. As a result, UDP is bene\u0000cial in time- sensitive communications, including voice over IP (VoIP), domain name system (DNS) lookup, and video or audio playback.",
+      "topic": "tcp_ip",
+      "source": "200-301-premium",
+      "fingerprint": "7638ceaa52c5298a",
+      "difficulty": 2,
+      "quiz_id": 197,
+      "has_exhibit": false
+    },
+    {
+      "id": 87,
+      "question": "What are two similarities between UTP Cat 5e and Cat 6a cabling? (Choose two.)",
+      "options": {
+        "A": "Both support speeds up to 10 Gigabit.",
+        "B": "Both support speeds of at least 1 Gigabit.",
+        "C": "Both support runs of up to 55 meters.",
+        "D": "Both support runs of up to 100 meters."
+      },
+      "answer": "B",
+      "explanation": "D",
+      "topic": "tcp_ip",
+      "source": "200-301-premium",
+      "fingerprint": "1a7d02e11141a5c4",
+      "difficulty": 3,
+      "quiz_id": 198,
+      "has_exhibit": false
+    },
+    {
+      "id": 23,
+      "question": "Which function does the range of private IPv4 addresses perform?",
+      "options": {
+        "A": "allows multiple companies to each use the same addresses without conicts",
+        "B": "provides a direct connection for hosts from outside of the enterprise network",
+        "C": "ensures that NAT is not required to reach the Internet with private range addressing",
+        "D": "enables secure communications to the Internet for all external hosts"
+      },
+      "answer": "A",
+      "explanation": "",
+      "topic": "wan",
+      "source": "200-301-premium",
+      "fingerprint": "75fd09a5c1b48b61",
+      "difficulty": 2,
+      "quiz_id": 221,
+      "has_exhibit": false
+    },
+    {
+      "id": 61,
+      "question": "Which two options are the best reasons to use an IPV4 private IP space? (Choose two.)",
+      "options": {
+        "A": "to enable intra-enterprise communication",
+        "B": "to implement NAT",
+        "C": "to connect applications",
+        "D": "to conserve global address space"
+      },
+      "answer": "A",
+      "explanation": "D",
+      "topic": "wan",
+      "source": "200-301-premium",
+      "fingerprint": "6759eb655ed4dc74",
+      "difficulty": 3,
+      "quiz_id": 222,
+      "has_exhibit": false
+    },
+    {
+      "id": 119,
+      "question": "What is the collapsed layer in collapsed core architectures?",
+      "options": {
+        "A": "Core and distribution",
+        "B": "access and WAN",
+        "C": "distribution and access",
+        "D": "core and WAN"
+      },
+      "answer": "A",
+      "explanation": "",
+      "topic": "wan",
+      "source": "200-301-premium",
+      "fingerprint": "d9435821c3cfa49d",
+      "difficulty": 2,
+      "quiz_id": 223,
+      "has_exhibit": false
+    },
+    {
+      "id": 162,
+      "question": "What is a benet for external users who consume public cloud resources?",
+      "options": {
+        "A": "Implemented over a dedicated WAN",
+        "B": "All hosted on physical servers",
+        "C": "Accessed over the Internet",
+        "D": "Located in the same data center as the users"
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "wan",
+      "source": "200-301-premium",
+      "fingerprint": "3ddf16a52e0eaa92",
+      "difficulty": 2,
+      "quiz_id": 224,
+      "has_exhibit": false
+    },
+    {
+      "id": 174,
+      "question": "Which WAN topology provides a combination of simplicity quality, and availability?",
+      "options": {
+        "A": "partial mesh",
+        "B": "full mesh",
+        "C": "point-to-point",
+        "D": "hub-and-spoke"
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "wan",
+      "source": "200-301-premium",
+      "fingerprint": "99b84bae9f638062",
+      "difficulty": 2,
+      "quiz_id": 225,
+      "has_exhibit": false
+    },
+    {
+      "id": 452,
+      "question": "Refer to the exhibit. What is the next hop for trac entering R1 with a destination of 10.1.2.126?",
+      "options": {
+        "A": "10.165.20.126",
+        "B": "10.165.20.146",
+        "C": "10.165.20.166",
+        "D": "10.165.20.226"
+      },
+      "answer": "A",
+      "explanation": "",
+      "topic": "wan",
+      "source": "200-301-premium",
+      "fingerprint": "ece8b08776e7ad54",
+      "difficulty": 4,
+      "quiz_id": 226,
+      "image": "ccna_exhibits/q_452.png",
+      "has_exhibit": true
+    },
+    {
+      "id": 510,
+      "question": "Refer to the exhibit. Which feature is enabled by this conguration?",
+      "options": {
+        "A": "static NAT translation",
+        "B": "a DHCP pool",
+        "C": "a dynamic NAT address pool",
+        "D": "PAT"
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "wan",
+      "source": "200-301-premium",
+      "fingerprint": "b046233330917535",
+      "difficulty": 3,
+      "quiz_id": 227,
+      "image": "ccna_exhibits/q_510.png",
+      "has_exhibit": true
+    },
+    {
+      "id": 526,
+      "question": "Which function does an SNMP agent perform?",
+      "options": {
+        "A": "It sends information about MIB variables in response to requests from the NMS",
+        "B": "It manages routing between Layer 3 devices in a network",
+        "C": "It coordinates user authentication between a network device and a TACACS+ or RADIUS server",
+        "D": "It requests information from remote network nodes about catastrophic system events"
+      },
+      "answer": "A",
+      "explanation": "",
+      "topic": "wan",
+      "source": "200-301-premium",
+      "fingerprint": "c4685aac5dd568a9",
+      "difficulty": 2,
+      "quiz_id": 228,
+      "has_exhibit": false
+    },
+    {
+      "id": 532,
+      "question": "Refer to the exhibit. An engineer congured NAT translations and has veried that the conguration is correct. Which IP address is the source IP after the NAT has taken place?",
+      "options": {
+        "A": "10.4.4.4",
+        "B": "10.4.4.5",
+        "C": "172.23.103.10",
+        "D": "172.23.104.4"
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "wan",
+      "source": "200-301-premium",
+      "fingerprint": "e82390e291dcccd8",
+      "difficulty": 4,
+      "quiz_id": 229,
+      "image": "ccna_exhibits/q_532.png",
+      "has_exhibit": true
+    },
+    {
+      "id": 540,
+      "question": "Which type of address is the public IP address of a NAT device?",
+      "options": {
+        "A": "outside global",
+        "B": "outside local",
+        "C": "inside global",
+        "D": "inside local"
+      },
+      "answer": "C",
+      "explanation": "NAT use four types of addresses: ✑ Inside local address - The IP address assigned to a host on the inside network. The address is usually not an IP address assigned by the Internet Network Information Center (InterNIC) or service provider. This address is likely to be an RFC 1918 private address. ✑ Inside global address - A legitimate IP address assigned by the InterNIC or service provider that represents one or more inside local IP addresses to the outside world. ✑ Outside local address - The I",
+      "topic": "wan",
+      "source": "200-301-premium",
+      "fingerprint": "1445f9fa6ce23b50",
+      "difficulty": 2,
+      "quiz_id": 230,
+      "has_exhibit": false
+    },
+    {
+      "id": 565,
+      "question": "Refer to the exhibit. Which conguration must be applied to the router that congures PAT to translate all addresses in VLAN 200 while allowing devices on VLAN 100 to use their own IP addresses?",
+      "options": {
+        "A": "Router1(cong)#access-list 99 permit 192.168.100.32 0.0.0.31 Router1(cong)#ip nat inside source list 99 interface gi1/0/0 overload",
+        "B": "Router1(cong)#access-list 99 permit 192.168.100.0 0.0.0.255 Router1(cong)#ip nat inside source list 99 interface gi1/0/0 overload",
+        "C": "Router1(cong)#access-list 99 permit 209.165.201.2 255.255.255.255 Router1(cong)#ip nat inside source list 99 interface gi1/0/0",
+        "D": "Router1(cong)#access- list 99 permit 209.165.201.2 0.0.0.0 Router1(cong)#ip nat inside source list 99 interface gi1/0/0 overload"
+      },
+      "answer": "A",
+      "explanation": "",
+      "topic": "wan",
+      "source": "200-301-premium",
+      "fingerprint": "472f511b5dee5a0b",
+      "difficulty": 4,
+      "quiz_id": 231,
+      "image": "ccna_exhibits/q_565.png",
+      "has_exhibit": true
+    },
+    {
+      "id": 7,
+      "question": "Which 802.11 frame type is Association Response?",
+      "options": {
+        "A": "management",
+        "B": "protected frame",
+        "C": "action",
+        "D": "control"
+      },
+      "answer": "A",
+      "explanation": "There are three main types of 802.11 frames: the Data Frame, the Management Frame and the Control Frame. Association Response belongs to Management Frame. Association response is sent in response to an association request. Reference: https://en.wikipedia.org/wiki/802.11_Frame_Types",
+      "topic": "wireless",
+      "source": "200-301-premium",
+      "fingerprint": "1cf4cdaadeea3f06",
+      "difficulty": 2,
+      "quiz_id": 241,
+      "has_exhibit": false
+    },
+    {
+      "id": 20,
+      "question": "What is a benet of using a Cisco Wireless LAN Controller?",
+      "options": {
+        "A": "It eliminates the need to congure each access point individually.",
+        "B": "Central AP management requires more complex congurations.",
+        "C": "Unique SSIDs cannot use the same authentication method.",
+        "D": "It supports autonomous and lightweight APs."
+      },
+      "answer": "A",
+      "explanation": "",
+      "topic": "wireless",
+      "source": "200-301-premium",
+      "fingerprint": "b583ef2b69d5f5e7",
+      "difficulty": 2,
+      "quiz_id": 242,
+      "has_exhibit": false
+    },
+    {
+      "id": 43,
+      "question": "A wireless administrator has congured a WLAN; however, the clients need access to a less congested 5-GHz network for their voice quality. Which action must be taken to meet the requirement?",
+      "options": {
+        "A": "enable Band Select",
+        "B": "enable DTIM",
+        "C": "enable RX-SOP",
+        "D": "enable AAA override"
+      },
+      "answer": "A",
+      "explanation": "",
+      "topic": "wireless",
+      "source": "200-301-premium",
+      "fingerprint": "b46c57d1e3fd1e5a",
+      "difficulty": 3,
+      "quiz_id": 243,
+      "has_exhibit": false
+    },
+    {
+      "id": 78,
+      "question": "What is a role of access points in an enterprise network?",
+      "options": {
+        "A": "integrate with SNMP in preventing DDoS attacks",
+        "B": "serve as a rst line of defense in an enterprise network",
+        "C": "connect wireless devices to a wired network",
+        "D": "support secure user logins to devices on the network"
+      },
+      "answer": "C",
+      "explanation": "",
+      "topic": "wireless",
+      "source": "200-301-premium",
+      "fingerprint": "8060bde314abda4f",
+      "difficulty": 2,
+      "quiz_id": 244,
+      "has_exhibit": false
+    },
+    {
+      "id": 80,
+      "question": "How does a Cisco Unied Wireless Network respond to Wi-Fi channel overlap?",
+      "options": {
+        "A": "It allows the administrator to assign the channels on a per-device or per-interface basis.",
+        "B": "It segregates devices from different manufactures onto different channels.",
+        "C": "It analyzes client load and background noise and dynamically assigns a channel.",
+        "D": "It alternates automatically between 2.4 GHz and 5 GHz on adjacent access points."
+      },
+      "answer": "C",
+      "explanation": "Reference: https:/ /www.cisco.com/c/en/us/td/docs/wireless/controller/technotes/8-3/b_RRM_White_Paper/dca.html",
+      "topic": "wireless",
+      "source": "200-301-premium",
+      "fingerprint": "62d7a665ad572cea",
+      "difficulty": 2,
+      "quiz_id": 245,
+      "has_exhibit": false
+    },
+    {
+      "id": 83,
+      "question": "Which 802.11 frame type is indicated by a probe response after a client sends a probe request?",
+      "options": {
+        "A": "data",
+        "B": "management",
+        "C": "control",
+        "D": "action"
+      },
+      "answer": "B",
+      "explanation": "",
+      "topic": "wireless",
+      "source": "200-301-premium",
+      "fingerprint": "2dcccd9038af64dc",
+      "difficulty": 2,
+      "quiz_id": 246,
+      "has_exhibit": false
+    },
+    {
+      "id": 88,
+      "question": "What is a characteristic of cloud-based network topology?",
+      "options": {
+        "A": "onsite network services are provided with physical Layer 2 and Layer 3 components",
+        "B": "wireless connections provide the sole access method to services",
+        "C": "physical workstations are congured to share resources",
+        "D": "services are provided by a public, private, or hybrid deployment"
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "wireless",
+      "source": "200-301-premium",
+      "fingerprint": "672ec123b5e6f45f",
+      "difficulty": 2,
+      "quiz_id": 247,
+      "has_exhibit": false
+    },
+    {
+      "id": 112,
+      "question": "Which set of 2 4 GHz nonoverlapping wireless channels is standard in the United States?",
+      "options": {
+        "A": "channels 1, 6, 11, and 14",
+        "B": "channels 2, 7, 9, and 11",
+        "C": "channels 2, 7, and 11",
+        "D": "channels 1, 6, and 11"
+      },
+      "answer": "D",
+      "explanation": "",
+      "topic": "wireless",
+      "source": "200-301-premium",
+      "fingerprint": "60746d593101d8cf",
+      "difficulty": 2,
+      "quiz_id": 248,
+      "has_exhibit": false
+    },
+    {
+      "id": 114,
+      "question": "What is a requirement for nonoverlapping Wi-Fi channels?",
+      "options": {
+        "A": "different security settings",
+        "B": "discontinuous frequency ranges",
+        "C": "unique SSIDs",
+        "D": "different transmission speeds"
+      },
+      "answer": "B",
+      "explanation": "",
+      "topic": "wireless",
+      "source": "200-301-premium",
+      "fingerprint": "60fa74a2cc80a65f",
+      "difficulty": 2,
+      "quiz_id": 249,
+      "has_exhibit": false
+    },
+    {
+      "id": 116,
+      "question": "What are two characteristics of an SSID? (Choose two.)",
+      "options": {
+        "A": "It uniquely identies a client in a WLAN.",
+        "B": "It is at most 32 characters long",
+        "C": "It uniquely identies an access point in a WLAN",
+        "D": "It provides secured access to a WLAN."
+      },
+      "answer": "C",
+      "explanation": "D",
+      "topic": "wireless",
+      "source": "200-301-premium",
+      "fingerprint": "5de3ac0694fe0cd4",
+      "difficulty": 3,
+      "quiz_id": 250,
+      "has_exhibit": false
+    },
+    {
+      "id": 126,
+      "question": "What are the two functions of SSIDs? (Choose two.)",
+      "options": {
+        "A": "uses the maximum of 32 alphanumeric characters",
+        "B": "controls the speed of the Wi-Fi network",
+        "C": "used exclusively with controller-based Wi-Fi networks",
+        "D": "supports a single access point"
+      },
+      "answer": "A",
+      "explanation": "D The SSID is a unique identi\u0000er that wireless networking devices use to establish and maintain wireless connectivity. The SSID can consist of up to 32 alphanumeric, case-sensitive, characters. Wireless clients connect using the SSID for secure communications. The SSID is a unique token that identi\u0000es an 802.11 wireless network. It is used by wireless devices to identify a network and to establish and maintain wireless connectivity. An SSID must be con\u0000gured and assigned to a wireless client dev",
+      "topic": "wireless",
+      "source": "200-301-premium",
+      "fingerprint": "8a95b8d29df64507",
+      "difficulty": 3,
+      "quiz_id": 251,
+      "has_exhibit": false
+    },
+    {
+      "id": 53,
+      "question": "Refer to the exhibit. A network technician is asked to design a small network with redundancy. The exhibit represents this design, with all hosts congured in the same VLAN. What conclusions can be made about this design?",
+      "options": {
+        "A": "This design will function as intended.",
+        "B": "Spanning-tree will need to be used.",
+        "C": "The router will not accept the addressing scheme.",
+        "D": "The connection between switches should be a trunk."
+      },
+      "answer": "C",
+      "explanation": "Each interface on a router must be in a different network. If two interfaces are in the same network, the router will not accept it and show error when the administrator assigns it.",
+      "topic": "switching",
+      "source": "200-301-premium",
+      "fingerprint": "e22ac39d3ef2b763",
+      "difficulty": 4,
+      "quiz_id": 166,
+      "image": "ccna_exhibits/q_53.png",
+      "has_exhibit": true
+    },
+    {
+      "id": 1001,
+      "question": "What is the last usable host address in the subnet 172.16.4.0/23?",
+      "options": {
+        "A": "172.16.5.254",
+        "B": "172.16.4.254",
+        "C": "172.16.5.255",
+        "D": "172.16.6.1"
+      },
+      "answer": "A",
+      "explanation": "172.16.4.0/23 has a block size of 512. Network address is 172.16.4.0 and broadcast is 172.16.5.255. Last usable host is therefore 172.16.5.254.",
+      "topic": "subnetting",
+      "difficulty": 3
+    },
+    {
+      "id": 1002,
+      "question": "A router has the following routes: 172.16.0.0/16, 172.16.1.0/24, 172.16.1.128/25. Which route is the longest match for destination 172.16.1.200?",
+      "options": {
+        "A": "172.16.0.0/16",
+        "B": "172.16.1.0/24",
+        "C": "172.16.1.128/25",
+        "D": "All are equal"
+      },
+      "answer": "C",
+      "explanation": "Longest prefix match always wins in routing. A /25 is more specific than a /24 or /16.",
+      "topic": "routing",
+      "difficulty": 4
+    },
+    {
+      "id": 1003,
+      "question": "Which IPv6 address type is used for communication between devices on the same link and is automatically configured on every interface?",
+      "options": {
+        "A": "Global Unicast",
+        "B": "Unique Local (ULA)",
+        "C": "Link-Local",
+        "D": "Anycast"
+      },
+      "answer": "C",
+      "explanation": "Link-local addresses (FE80::/10) are automatically configured and used for protocols like NDP and SLAAC on the local link only.",
+      "topic": "ipv6",
+      "difficulty": 2
+    },
+    {
+      "id": 1004,
+      "question": "How many /64 subnets can be created from a single /56 prefix allocation?",
+      "options": {
+        "A": "64",
+        "B": "256",
+        "C": "1024",
+        "D": "4096"
+      },
+      "answer": "B",
+      "explanation": "From /56 to /64 is 8 bits of subnetting. 2^8 = 256 possible /64 subnets.",
+      "topic": "ipv6",
+      "difficulty": 3
+    },
+    {
+      "id": 1005,
+      "question": "What is the primary purpose of enabling DHCP snooping on a Cisco switch?",
+      "options": {
+        "A": "To speed up IP address assignment",
+        "B": "To prevent rogue DHCP servers from operating on the network",
+        "C": "To encrypt all DHCP messages",
+        "D": "To load-balance DHCP requests across multiple servers"
+      },
+      "answer": "B",
+      "explanation": "DHCP snooping builds a binding database of legitimate leases and drops DHCP server messages received on untrusted ports.",
+      "topic": "security",
+      "difficulty": 3
+    },
+    {
+      "id": 1006,
+      "question": "What two benefits does sticky MAC address learning provide when used with port security? (Choose two.)",
+      "options": {
+        "A": "Learned MAC addresses are automatically saved to the running configuration",
+        "B": "It prevents MAC address spoofing attacks",
+        "C": "It requires manual configuration of every allowed MAC",
+        "D": "Dynamically learned MACs become permanent on the port"
+      },
+      "answer": "A",
+      "explanation": "Sticky learning dynamically learns MACs and writes them to the config with 'switchport port-security mac-address sticky'. Combined with a maximum MAC limit, it provides strong security without manual entry for every device.",
+      "topic": "security",
+      "difficulty": 4
+    },
+    {
+      "id": 1007,
+      "question": "In modern network automation, which two protocols are commonly used to configure Cisco devices programmatically? (Choose two.)",
+      "options": {
+        "A": "SNMPv2c",
+        "B": "NETCONF",
+        "C": "RESTCONF",
+        "D": "Telnet"
+      },
+      "answer": "B",
+      "explanation": "NETCONF and RESTCONF are the modern standards for model-driven configuration. SSH is still used for CLI automation, but NETCONF/RESTCONF are preferred for IaC.",
+      "topic": "general",
+      "difficulty": 3
+    },
+    {
+      "id": 1008,
+      "question": "What does the concept of \"Infrastructure as Code\" primarily enable in networking?",
+      "options": {
+        "A": "Faster manual CLI configuration",
+        "B": "Treating network device configuration as software that can be version controlled, tested, and deployed automatically",
+        "C": "Replacing all network engineers with developers",
+        "D": "Only using GUI tools for changes"
+      },
+      "answer": "B",
+      "explanation": "IaC brings software engineering practices (Git, CI/CD, testing) to network configuration, making changes repeatable, auditable, and less error-prone.",
+      "topic": "general",
+      "difficulty": 2
+    },
+    {
+      "id": 1009,
+      "question": "Which feature in WPA3 helps protect against offline dictionary attacks on the pre-shared key?",
+      "options": {
+        "A": "TKIP",
+        "B": "SAE (Simultaneous Authentication of Equals)",
+        "C": "WEP",
+        "D": "Open System authentication"
+      },
+      "answer": "B",
+      "explanation": "WPA3 uses SAE (Dragonfly handshake) which provides forward secrecy and makes offline brute-force attacks significantly harder than WPA2-PSK.",
+      "topic": "wireless",
+      "difficulty": 4
+    },
+    {
+      "id": 1010,
+      "question": "Which WAN access technology uses virtual circuits and is often used to deliver Ethernet services over a service provider core?",
+      "options": {
+        "A": "DMVPN",
+        "B": "Metro Ethernet (E-Line / E-LAN)",
+        "C": "PPPoE",
+        "D": "GRE tunnels"
+      },
+      "answer": "B",
+      "explanation": "Metro Ethernet provides Layer 2 Ethernet connectivity over MPLS or other cores using virtual circuits (E-Line, E-LAN, E-Tree).",
+      "topic": "wan",
+      "difficulty": 3
+    },
+    {
+      "id": 1011,
+      "question": "What is the main function of the command 'ip helper-address' configured on a router interface?",
+      "options": {
+        "A": "To convert unicast DHCP requests into broadcasts",
+        "B": "To forward DHCP broadcast requests as unicast packets to a remote DHCP server",
+        "C": "To act as a DHCP server itself",
+        "D": "To block all BOOTP traffic"
+      },
+      "answer": "B",
+      "explanation": "ip helper-address (DHCP relay) converts client DHCP broadcasts into unicasts directed at the configured DHCP server IP, allowing centralized DHCP across VLANs and routers.",
+      "topic": "tcp_ip",
+      "difficulty": 2
+    },
+    {
+      "id": 1012,
+      "question": "By default, what OSPF network type is used on a Cisco router Ethernet interface?",
+      "options": {
+        "A": "Point-to-point",
+        "B": "Broadcast (DR/BDR election occurs)",
+        "C": "Non-broadcast multi-access",
+        "D": "Point-to-multipoint non-broadcast"
+      },
+      "answer": "B",
+      "explanation": "Ethernet interfaces default to OSPF Broadcast network type. DR and BDR are elected on multi-access segments.",
+      "topic": "routing",
+      "difficulty": 3
+    },
+    {
+      "id": 1013,
+      "question": "A frame with a destination MAC address of FF:FF:FF:FF:FF:FF is classified as what type of frame?",
+      "options": {
+        "A": "Unicast",
+        "B": "Multicast",
+        "C": "Broadcast",
+        "D": "Anycast"
+      },
+      "answer": "C",
+      "explanation": "The all-ones MAC address is the Layer 2 broadcast address. It is flooded to all devices in the broadcast domain.",
+      "topic": "switching",
+      "difficulty": 1
+    },
+    {
+      "id": 1014,
+      "question": "Which two statements are true about the native VLAN on a trunk? (Choose two.)",
+      "options": {
+        "A": "It is tagged with VLAN ID 1 by default",
+        "B": "It carries untagged traffic on the trunk",
+        "C": "It must be the same on both ends of the trunk for proper operation",
+        "D": "It cannot carry user data"
+      },
+      "answer": "B",
+      "explanation": "The native VLAN is the only VLAN sent untagged on an 802.1Q trunk. It must match on both sides to avoid security and connectivity problems.",
+      "topic": "switching",
+      "difficulty": 3
+    },
+    {
+      "id": 1015,
+      "question": "What is the default administrative distance of a directly connected interface route?",
+      "options": {
+        "A": "0",
+        "B": "1",
+        "C": "90",
+        "D": "110"
+      },
+      "answer": "A",
+      "explanation": "Directly connected routes have the best (lowest) administrative distance of 0. Static routes have AD of 1.",
+      "topic": "routing",
+      "difficulty": 2
+    },
+    {
+      "id": 2001,
+      "question": "You are given the network 10.0.0.0/8. You need to create at least 1000 subnets with at least 500 hosts each. What is the most appropriate prefix length to use?",
+      "options": {
+        "A": "/16",
+        "B": "/18",
+        "C": "/22",
+        "D": "/24"
+      },
+      "answer": "C",
+      "explanation": "To support 1000 subnets, borrow 10 bits (2^10=1024). For 500 hosts, you need 9 host bits minimum. Using /22 gives a good balance for both requirements.",
+      "topic": "subnetting",
+      "difficulty": 4
+    },
+    {
+      "id": 2002,
+      "question": "What is the broadcast address for the subnet 192.168.15.64/26?",
+      "options": {
+        "A": "192.168.15.127",
+        "B": "192.168.15.63",
+        "C": "192.168.15.255",
+        "D": "192.168.15.128"
+      },
+      "answer": "A",
+      "explanation": "/26 has block size 64. Subnet 192.168.15.64, broadcast = 192.168.15.127.",
+      "topic": "subnetting",
+      "difficulty": 2
+    },
+    {
+      "id": 2003,
+      "question": "A company requires 30 subnets from 172.16.0.0/16. What is the smallest prefix length that satisfies this requirement?",
+      "options": {
+        "A": "/19",
+        "B": "/20",
+        "C": "/21",
+        "D": "/22"
+      },
+      "answer": "C",
+      "explanation": "Need at least 30 subnets. 2^5 = 32. Borrow 5 bits: 16 + 5 = /21.",
+      "topic": "subnetting",
+      "difficulty": 3
+    },
+    {
+      "id": 2004,
+      "question": "What is the first usable host in the subnet 10.10.20.0/23?",
+      "options": {
+        "A": "10.10.20.1",
+        "B": "10.10.20.0",
+        "C": "10.10.21.1",
+        "D": "10.10.19.255"
+      },
+      "answer": "A",
+      "explanation": "/23 network 10.10.20.0, broadcast 10.10.21.255. First usable = network + 1.",
+      "topic": "subnetting",
+      "difficulty": 2
+    },
+    {
+      "id": 2005,
+      "question": "When performing VLSM, why is it recommended to start allocating from the largest subnet requirement?",
+      "options": {
+        "A": "It saves IP address space",
+        "B": "It prevents overlapping subnets",
+        "C": "It makes summarization easier",
+        "D": "All of the above"
+      },
+      "answer": "D",
+      "explanation": "Starting with largest requirements first reduces address fragmentation and simplifies summarization.",
+      "topic": "subnetting",
+      "difficulty": 3
+    },
+    {
+      "id": 2006,
+      "question": "You have 192.168.1.0/24 and need 6 subnets. What is the new prefix length?",
+      "options": {
+        "A": "/26",
+        "B": "/27",
+        "C": "/28",
+        "D": "/29"
+      },
+      "answer": "C",
+      "explanation": "6 subnets requires at least 3 borrowed bits. /28 is commonly used in small environments.",
+      "topic": "subnetting",
+      "difficulty": 3
+    },
+    {
+      "id": 2007,
+      "question": "What is the wildcard mask for the subnet mask 255.255.255.240?",
+      "options": {
+        "A": "0.0.0.15",
+        "B": "0.0.0.16",
+        "C": "0.0.0.31",
+        "D": "0.0.0.255"
+      },
+      "answer": "A",
+      "explanation": "Wildcard is the bitwise inverse of the subnet mask. 240 inverts to 15.",
+      "topic": "subnetting",
+      "difficulty": 2
+    },
+    {
+      "id": 2008,
+      "question": "A /30 subnet is commonly used for what type of connection?",
+      "options": {
+        "A": "Large corporate LAN",
+        "B": "Point-to-point WAN link",
+        "C": "Wireless guest network",
+        "D": "Data center server farm"
+      },
+      "answer": "B",
+      "explanation": "/30 provides exactly 2 usable hosts, ideal for router-to-router WAN links.",
+      "topic": "subnetting",
+      "difficulty": 2
+    },
+    {
+      "id": 2009,
+      "question": "Which routing protocol uses the DUAL algorithm to prevent routing loops?",
+      "options": {
+        "A": "OSPF",
+        "B": "EIGRP",
+        "C": "RIP",
+        "D": "BGP"
+      },
+      "answer": "B",
+      "explanation": "EIGRP uses DUAL (Diffusing Update Algorithm) for loop-free paths and fast convergence.",
+      "topic": "routing",
+      "difficulty": 3
+    },
+    {
+      "id": 2010,
+      "question": "What is the default administrative distance of OSPF?",
+      "options": {
+        "A": "90",
+        "B": "100",
+        "C": "110",
+        "D": "120"
+      },
+      "answer": "C",
+      "explanation": "OSPF AD = 110. EIGRP internal = 90, RIP = 120.",
+      "topic": "routing",
+      "difficulty": 2
+    },
+    {
+      "id": 2011,
+      "question": "In OSPF, what is the purpose of the DR and BDR?",
+      "options": {
+        "A": "To reduce the number of adjacencies on multi-access networks",
+        "B": "To encrypt OSPF packets",
+        "C": "To act as default gateways",
+        "D": "To perform NAT"
+      },
+      "answer": "A",
+      "explanation": "DR/BDR reduce adjacencies from O(n²) to roughly 2n on broadcast networks.",
+      "topic": "routing",
+      "difficulty": 3
+    },
+    {
+      "id": 2012,
+      "question": "Which command is used to advertise a network in OSPF?",
+      "options": {
+        "A": "network 10.0.0.0 0.0.0.255 area 0",
+        "B": "ip ospf 1 area 0",
+        "C": "router ospf 10.0.0.0",
+        "D": "ospf network 10.0.0.0/24"
+      },
+      "answer": "A",
+      "explanation": "Correct syntax: network <network> <wildcard> area <area-id> under the OSPF process.",
+      "topic": "routing",
+      "difficulty": 2
+    },
+    {
+      "id": 2013,
+      "question": "What is the main difference between interior and exterior gateway protocols?",
+      "options": {
+        "A": "IGPs are used within an autonomous system, EGPs are used between autonomous systems",
+        "B": "IGPs are slower than EGPs",
+        "C": "EGPs only work with IPv6",
+        "D": "There is no difference"
+      },
+      "answer": "A",
+      "explanation": "IGPs (OSPF, EIGRP) operate inside one AS. EGPs (BGP) operate between ASes.",
+      "topic": "routing",
+      "difficulty": 3
+    },
+    {
+      "id": 2014,
+      "question": "Which metric does EIGRP use by default?",
+      "options": {
+        "A": "Hop count",
+        "B": "Bandwidth and Delay",
+        "C": "Cost",
+        "D": "Load only"
+      },
+      "answer": "B",
+      "explanation": "EIGRP default metric uses Bandwidth + Delay (K1 and K3).",
+      "topic": "routing",
+      "difficulty": 2
+    },
+    {
+      "id": 2015,
+      "question": "What does the command \"ip route 0.0.0.0 0.0.0.0 192.168.1.1\" create?",
+      "options": {
+        "A": "A static default route",
+        "B": "A dynamic route",
+        "C": "A floating static route",
+        "D": "An OSPF route"
+      },
+      "answer": "A",
+      "explanation": "This is the standard syntax for configuring a static default route (0.0.0.0/0).",
+      "topic": "routing",
+      "difficulty": 1
+    },
+    {
+      "id": 2016,
+      "question": "Which IPv4 address range is used for multicast routing protocols such as OSPF and EIGRP?",
+      "options": {
+        "A": "224.0.0.0 to 239.255.255.255",
+        "B": "127.0.0.0 to 127.255.255.255",
+        "C": "192.168.0.0 to 192.168.255.255",
+        "D": "10.0.0.0 to 10.255.255.255"
+      },
+      "answer": "A",
+      "explanation": "Class D (224.0.0.0/4) is reserved for multicast. OSPF and EIGRP use specific multicast addresses in this range.",
+      "topic": "routing",
+      "difficulty": 3
+    },
+    {
+      "id": 2017,
+      "question": "What is the default VLAN on a Cisco switch?",
+      "options": {
+        "A": "VLAN 0",
+        "B": "VLAN 1",
+        "C": "VLAN 100",
+        "D": "VLAN 4094"
+      },
+      "answer": "B",
+      "explanation": "By default, all switch ports belong to VLAN 1.",
+      "topic": "switching",
+      "difficulty": 1
+    },
+    {
+      "id": 2018,
+      "question": "Which protocol is used to prevent Layer 2 loops in a switched network?",
+      "options": {
+        "A": "OSPF",
+        "B": "STP (Spanning Tree Protocol)",
+        "C": "BGP",
+        "D": "VRRP"
+      },
+      "answer": "B",
+      "explanation": "STP (RSTP, MST) prevents loops by placing redundant paths in blocking state.",
+      "topic": "switching",
+      "difficulty": 2
+    },
+    {
+      "id": 2019,
+      "question": "What is the purpose of the \"switchport mode access\" command?",
+      "options": {
+        "A": "To configure a port as a trunk",
+        "B": "To configure a port to belong to a single VLAN",
+        "C": "To enable port security",
+        "D": "To disable the port"
+      },
+      "answer": "B",
+      "explanation": "switchport mode access makes the port an access port assigned to one VLAN.",
+      "topic": "switching",
+      "difficulty": 2
+    },
+    {
+      "id": 2020,
+      "question": "Which two statements about VLANs are true? (Choose two.)",
+      "options": {
+        "A": "VLANs reduce broadcast domains",
+        "B": "VLANs increase the size of collision domains",
+        "C": "VLANs can span multiple switches using trunks",
+        "D": "All VLANs must use the same IP subnet"
+      },
+      "answer": "A",
+      "explanation": "VLANs segment broadcast domains and can be extended across switches via 802.1Q trunks.",
+      "topic": "switching",
+      "difficulty": 3
+    },
+    {
+      "id": 2021,
+      "question": "What is the function of the Native VLAN on an 802.1Q trunk?",
+      "options": {
+        "A": "It carries tagged traffic for VLAN 1 only",
+        "B": "It carries untagged traffic",
+        "C": "It is used only for management traffic",
+        "D": "It must be disabled for security"
+      },
+      "answer": "B",
+      "explanation": "Native VLAN traffic travels untagged over the trunk.",
+      "topic": "switching",
+      "difficulty": 3
+    },
+    {
+      "id": 2022,
+      "question": "Which command creates a new VLAN 30 on a Cisco switch?",
+      "options": {
+        "A": "vlan 30",
+        "B": "create vlan 30",
+        "C": "interface vlan 30",
+        "D": "switchport vlan 30"
+      },
+      "answer": "A",
+      "explanation": "In global config mode: vlan 30 creates the VLAN.",
+      "topic": "switching",
+      "difficulty": 1
+    },
+    {
+      "id": 2023,
+      "question": "What is the benefit of using EtherChannel?",
+      "options": {
+        "A": "It increases bandwidth by bundling physical links",
+        "B": "It encrypts traffic between switches",
+        "C": "It replaces STP",
+        "D": "It increases collision domains"
+      },
+      "answer": "A",
+      "explanation": "EtherChannel bundles multiple links into one logical link for bandwidth and redundancy.",
+      "topic": "switching",
+      "difficulty": 3
+    },
+    {
+      "id": 2024,
+      "question": "What is the IPv6 equivalent of IPv4 ARP?",
+      "options": {
+        "A": "NDP (Neighbor Discovery Protocol)",
+        "B": "ICMPv6 only",
+        "C": "DHCPv6",
+        "D": "SLAAC"
+      },
+      "answer": "A",
+      "explanation": "NDP replaces ARP for neighbor discovery in IPv6.",
+      "topic": "ipv6",
+      "difficulty": 2
+    },
+    {
+      "id": 2025,
+      "question": "Which command enables IPv6 on a Cisco router interface?",
+      "options": {
+        "A": "ipv6 enable",
+        "B": "ipv6 address autoconfig",
+        "C": "enable ipv6",
+        "D": "ip version 6"
+      },
+      "answer": "A",
+      "explanation": "ipv6 enable activates IPv6 processing on the interface.",
+      "topic": "ipv6",
+      "difficulty": 2
+    },
+    {
+      "id": 2026,
+      "question": "What type of IPv6 address begins with FE80:: ?",
+      "options": {
+        "A": "Global Unicast",
+        "B": "Link-Local",
+        "C": "Unique Local",
+        "D": "Multicast"
+      },
+      "answer": "B",
+      "explanation": "FE80::/10 range is reserved for Link-Local addresses.",
+      "topic": "ipv6",
+      "difficulty": 1
+    },
+    {
+      "id": 2027,
+      "question": "Which IPv6 address assignment method requires a DHCPv6 server?",
+      "options": {
+        "A": "SLAAC",
+        "B": "Stateful DHCPv6",
+        "C": "Link-Local",
+        "D": "Anycast"
+      },
+      "answer": "B",
+      "explanation": "Stateful DHCPv6 uses a server to assign full addresses (similar to DHCPv4).",
+      "topic": "ipv6",
+      "difficulty": 3
+    },
+    {
+      "id": 2028,
+      "question": "What is the purpose of the command \"ipv6 unicast-routing\"?",
+      "options": {
+        "A": "To enable IPv6 on all interfaces",
+        "B": "To enable the router to forward IPv6 packets between interfaces",
+        "C": "To configure a static IPv6 route",
+        "D": "To disable IPv6"
+      },
+      "answer": "B",
+      "explanation": "This global command is required for the router to route IPv6 traffic.",
+      "topic": "ipv6",
+      "difficulty": 2
+    },
+    {
+      "id": 2029,
+      "question": "How many bits are in an IPv6 address?",
+      "options": {
+        "A": "32",
+        "B": "64",
+        "C": "128",
+        "D": "256"
+      },
+      "answer": "C",
+      "explanation": "IPv6 addresses are 128 bits long.",
+      "topic": "ipv6",
+      "difficulty": 1
+    },
+    {
+      "id": 2030,
+      "question": "Which IPv6 address type is routable on the public Internet?",
+      "options": {
+        "A": "Link-Local",
+        "B": "Unique Local",
+        "C": "Global Unicast",
+        "D": "Multicast"
+      },
+      "answer": "C",
+      "explanation": "Global Unicast addresses (2000::/3) are publicly routable.",
+      "topic": "ipv6",
+      "difficulty": 2
+    },
+    {
+      "id": 2031,
+      "question": "Which type of ACL is recommended for filtering traffic closest to the destination?",
+      "options": {
+        "A": "Standard ACL",
+        "B": "Extended ACL",
+        "C": "Named ACL only",
+        "D": "Dynamic ACL"
+      },
+      "answer": "A",
+      "explanation": "Standard ACLs should be placed close to the destination because they only filter on source IP.",
+      "topic": "security",
+      "difficulty": 3
+    },
+    {
+      "id": 2032,
+      "question": "What is the main purpose of 802.1X?",
+      "options": {
+        "A": "To provide port-based network access control",
+        "B": "To encrypt wireless traffic",
+        "C": "To create VLANs automatically",
+        "D": "To load balance traffic"
+      },
+      "answer": "A",
+      "explanation": "802.1X provides port-based authentication using EAP.",
+      "topic": "security",
+      "difficulty": 3
+    },
+    {
+      "id": 2033,
+      "question": "Which command applies a standard ACL to an interface for inbound traffic?",
+      "options": {
+        "A": "ip access-group 10 in",
+        "B": "access-list 10 in",
+        "C": "ip access-list 10 inbound",
+        "D": "access-group 10"
+      },
+      "answer": "A",
+      "explanation": "Use ip access-group <ACL> in|out under interface configuration.",
+      "topic": "security",
+      "difficulty": 2
+    },
+    {
+      "id": 2034,
+      "question": "What does the \"established\" keyword do in an extended ACL?",
+      "options": {
+        "A": "Allows traffic only if it is part of an established TCP session",
+        "B": "Blocks all new connections",
+        "C": "Permits all traffic from established networks",
+        "D": "Creates a stateful inspection rule"
+      },
+      "answer": "A",
+      "explanation": "It checks the ACK/RST bits to allow return traffic for sessions initiated internally.",
+      "topic": "security",
+      "difficulty": 4
+    },
+    {
+      "id": 2035,
+      "question": "Which AAA protocol is commonly used for authenticating users on Cisco devices against a central server?",
+      "options": {
+        "A": "RADIUS",
+        "B": "SNMP",
+        "C": "Syslog",
+        "D": "NetFlow"
+      },
+      "answer": "A",
+      "explanation": "RADIUS and TACACS+ are the primary AAA protocols for centralized authentication.",
+      "topic": "security",
+      "difficulty": 3
+    },
+    {
+      "id": 2036,
+      "question": "What is the best practice when creating ACLs on Cisco routers?",
+      "options": {
+        "A": "Place the most specific rules at the bottom",
+        "B": "Place the most specific rules at the top",
+        "C": "Use only standard ACLs",
+        "D": "Apply ACLs only on WAN interfaces"
+      },
+      "answer": "B",
+      "explanation": "ACLs are processed sequentially from top to bottom. Put specific rules first.",
+      "topic": "security",
+      "difficulty": 3
+    },
+    {
+      "id": 2037,
+      "question": "Which wireless standard operates only in the 5 GHz band and supports higher throughput?",
+      "options": {
+        "A": "802.11b",
+        "B": "802.11g",
+        "C": "802.11n",
+        "D": "802.11ac (Wi-Fi 5)"
+      },
+      "answer": "D",
+      "explanation": "802.11ac (Wi-Fi 5) operates exclusively in 5 GHz and delivers much higher speeds.",
+      "topic": "wireless",
+      "difficulty": 2
+    },
+    {
+      "id": 2038,
+      "question": "What is the function of a Wireless LAN Controller (WLC)?",
+      "options": {
+        "A": "To provide wired connectivity only",
+        "B": "To centrally manage multiple Access Points",
+        "C": "To act as a DHCP server for clients",
+        "D": "To replace all routers in the network"
+      },
+      "answer": "B",
+      "explanation": "WLCs centrally manage and configure lightweight Access Points in enterprise deployments.",
+      "topic": "wireless",
+      "difficulty": 2
+    },
+    {
+      "id": 2039,
+      "question": "Which security protocol is considered the most secure for modern Wi-Fi networks?",
+      "options": {
+        "A": "WEP",
+        "B": "WPA",
+        "C": "WPA2-PSK",
+        "D": "WPA3"
+      },
+      "answer": "D",
+      "explanation": "WPA3 is the latest and most secure Wi-Fi security protocol.",
+      "topic": "wireless",
+      "difficulty": 2
+    },
+    {
+      "id": 2040,
+      "question": "What does SSID stand for?",
+      "options": {
+        "A": "Secure Service Identifier",
+        "B": "Service Set Identifier",
+        "C": "System Security ID",
+        "D": "Shared Service ID"
+      },
+      "answer": "B",
+      "explanation": "SSID = Service Set Identifier, the name of a wireless network.",
+      "topic": "wireless",
+      "difficulty": 1
+    },
+    {
+      "id": 2041,
+      "question": "Which NAT type maps multiple private IP addresses to a single public IP address using different ports?",
+      "options": {
+        "A": "Static NAT",
+        "B": "Dynamic NAT",
+        "C": "NAT Overload (PAT)",
+        "D": "Bidirectional NAT"
+      },
+      "answer": "C",
+      "explanation": "PAT (Port Address Translation) uses transport layer ports to allow many inside hosts to share one public IP.",
+      "topic": "wan",
+      "difficulty": 2
+    },
+    {
+      "id": 2042,
+      "question": "What is the main advantage of using PPPoE over a DSL connection?",
+      "options": {
+        "A": "It provides authentication and IP address assignment",
+        "B": "It is faster than any other protocol",
+        "C": "It encrypts all traffic by default",
+        "D": "It eliminates the need for a modem"
+      },
+      "answer": "A",
+      "explanation": "PPPoE adds authentication (username/password) and IP assignment over Ethernet DSL links.",
+      "topic": "wan",
+      "difficulty": 3
+    },
+    {
+      "id": 2043,
+      "question": "Which protocol is used for time synchronization on Cisco devices?",
+      "options": {
+        "A": "SNMP",
+        "B": "NTP",
+        "C": "Syslog",
+        "D": "DNS"
+      },
+      "answer": "B",
+      "explanation": "NTP (Network Time Protocol) synchronizes clocks across devices.",
+      "topic": "tcp_ip",
+      "difficulty": 2
+    },
+    {
+      "id": 2044,
+      "question": "What is the purpose of HSRP?",
+      "options": {
+        "A": "To provide gateway redundancy",
+        "B": "To load balance traffic across routers",
+        "C": "To replace OSPF",
+        "D": "To encrypt routing updates"
+      },
+      "answer": "A",
+      "explanation": "HSRP provides redundant default gateways using a virtual IP address.",
+      "topic": "wan",
+      "difficulty": 3
+    },
+    {
+      "id": 2045,
+      "question": "Which HTTP method is typically used by RESTCONF to update a resource?",
+      "options": {
+        "A": "GET",
+        "B": "POST",
+        "C": "PUT or PATCH",
+        "D": "DELETE"
+      },
+      "answer": "C",
+      "explanation": "PUT/PATCH are used to create or modify resources in RESTCONF.",
+      "topic": "general",
+      "difficulty": 3
+    },
+    {
+      "id": 2046,
+      "question": "What is the main benefit of using Ansible for network configuration?",
+      "options": {
+        "A": "It requires no agent on the managed devices",
+        "B": "It only works with Cisco devices",
+        "C": "It is the fastest protocol available",
+        "D": "It replaces the need for any CLI knowledge"
+      },
+      "answer": "A",
+      "explanation": "Ansible is agentless and uses SSH/API, making it popular for network automation.",
+      "topic": "general",
+      "difficulty": 3
+    },
+    {
+      "id": 2047,
+      "question": "Which plane is responsible for building the routing table on a router?",
+      "options": {
+        "A": "Data plane",
+        "B": "Control plane",
+        "C": "Management plane",
+        "D": "Forwarding plane"
+      },
+      "answer": "B",
+      "explanation": "Control plane builds routing tables and makes decisions. Data plane forwards packets.",
+      "topic": "general",
+      "difficulty": 3
+    },
+    {
+      "id": 2048,
+      "question": "What is the purpose of a syslog server in a network?",
+      "options": {
+        "A": "To store and analyze log messages from network devices",
+        "B": "To assign IP addresses",
+        "C": "To perform routing",
+        "D": "To encrypt traffic"
+      },
+      "answer": "A",
+      "explanation": "Syslog servers centralize logs for monitoring, alerting, and troubleshooting.",
+      "topic": "tcp_ip",
+      "difficulty": 2
+    },
+    {
+      "id": 2049,
+      "question": "Which two are advantages of using VLANs? (Choose two.)",
+      "options": {
+        "A": "Increased broadcast domains",
+        "B": "Improved security through segmentation",
+        "C": "Reduced need for routers",
+        "D": "Better traffic management and organization"
+      },
+      "answer": "B",
+      "explanation": "VLANs provide security via segmentation and better organization of traffic.",
+      "topic": "switching",
+      "difficulty": 2
+    },
+    {
+      "id": 2050,
+      "question": "What is the purpose of BPDU Guard in STP?",
+      "options": {
+        "A": "To prevent rogue switches from participating in STP",
+        "B": "To speed up convergence",
+        "C": "To encrypt BPDUs",
+        "D": "To disable all ports"
+      },
+      "answer": "A",
+      "explanation": "BPDU Guard disables a port if it receives a BPDU, protecting against unauthorized switches.",
+      "topic": "switching",
+      "difficulty": 3
+    }
+  ]
+}

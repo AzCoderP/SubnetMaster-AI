@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ og.title }}</title>
+    <meta name="description" content="{{ og.description }}">
+    <meta property="og:title" content="{{ og.title }}">
+    <meta property="og:description" content="{{ og.description }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ og.url }}">
+    <meta property="og:site_name" content="{{ og.site_name }}">
+    <meta property="og:image" content="{{ og.image }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ og.title }}">
+    <meta name="twitter:description" content="{{ og.description }}">
+    <meta name="twitter:image" content="{{ og.image }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="share-landing-body">
+
+<div class="share-landing">
+    <a href="/" class="share-landing-brand"><i class="fas fa-network-wired"></i> SubnetMaster<span class="brand-accent">AI</span></a>
+
+    <p class="share-beat-headline"><i class="fas fa-bolt"></i> {{ t.share_beat_headline or 'Can you beat me?' }}</p>
+
+    <div class="share-landing-card {% if share.type == 'pt_challenge' %}pt-share{% else %}ccna-share{% endif %}">
+        <div class="share-landing-badge">
+            {% if share.type == 'ccna' %}
+            <i class="fas fa-graduation-cap"></i> CCNA 200-301
+            {% else %}
+            <i class="fas fa-flask"></i> Packet Tracer Challenge
+            {% endif %}
+        </div>
+
+        <p class="share-landing-player"><i class="fas fa-user-graduate"></i> {{ share.player_name }}</p>
+
+        {% if share.type == 'ccna' %}
+        {% set p = share.payload %}
+        <div class="share-landing-score-ring grade-{{ p.grade }}">
+            <span class="share-big-score">{{ p.score_pct }}%</span>
+            <span class="share-grade-label">Grade {{ p.grade }}</span>
+        </div>
+        <h1>{{ p.correct }} / {{ p.total }} {{ t.ccna_correct or 'correct' }}</h1>
+        <p class="share-landing-meta">
+            <span class="mode-pill">{{ p.mode|capitalize }} {{ t.ccna_mode or 'Mode' }}</span>
+            {% if p.elapsed_display %}<span><i class="fas fa-stopwatch"></i> {{ p.elapsed_display }}</span>{% endif %}
+            {% if p.beat_the_clock %}<span class="beat-pill">✓ {{ t.ccna_beat_clock or 'Beat the clock' }}</span>{% endif %}
+        </p>
+        {% if p.vs_last %}
+        <p class="share-vs-last verdict-{{ p.vs_last.verdict }}">
+            {% if p.vs_last.score_delta > 0 %}+{{ p.vs_last.score_delta }}%{% elif p.vs_last.score_delta < 0 %}{{ p.vs_last.score_delta }}%{% endif %}
+            {{ t.share_improvement or 'vs previous try' }}
+        </p>
+        {% endif %}
+        <div class="share-landing-cta">
+            {% if p.mode == 'exam' %}
+            <form action="/ccna/start" method="POST">
+                <input type="hidden" name="mode" value="exam">
+                <button type="submit" class="btn-primary btn-lg btn-block"><i class="fas fa-play"></i> {{ t.share_beat_exam or 'Beat My Exam Score — Start 20Q / 40min' }}</button>
+            </form>
+            {% else %}
+            <form action="/ccna/start" method="POST">
+                <input type="hidden" name="mode" value="{{ p.mode or 'practice' }}">
+                <button type="submit" class="btn-primary btn-lg btn-block"><i class="fas fa-play"></i> {{ t.share_try_ccna or 'Try CCNA — Beat This Score' }}</button>
+            </form>
+            {% endif %}
+            <a href="/ccna/leaderboard" class="btn-secondary btn-block">{{ t.ccna_leaderboard or 'Leaderboard' }}</a>
+        </div>
+
+        {% else %}
+        {% set p = share.payload %}
+        <div class="share-landing-score-ring pt-ring" style="--challenge-color: {{ p.color }}">
+            <span class="share-big-score">{{ p.round_score }}</span>
+            <span class="share-grade-label">/ {{ p.max_score }} pts</span>
+        </div>
+        {% if p.perfect %}<div class="perfect-badge"><i class="fas fa-crown"></i> {{ t.share_perfect or 'PERFECT SCORE' }}</div>{% endif %}
+        <h1>{{ p.challenge_title }}</h1>
+        <p class="share-landing-meta">
+            <span class="difficulty-badge difficulty-{{ p.difficulty }}">{{ p.difficulty }}</span>
+            <span><i class="fas fa-list-check"></i> {{ p.tasks_passed }}/{{ p.tasks_total }} tasks</span>
+            {% if p.base_network %}<span><i class="fas fa-network-wired"></i> {{ p.base_network }}</span>{% endif %}
+        </p>
+
+        {% if p.task_highlights %}
+        <div class="share-task-breakdown">
+            {% for task in p.task_highlights %}
+            <div class="share-task-row {% if task.passed %}pass{% else %}fail{% endif %}">
+                <i class="fas fa-{% if task.passed %}check{% else %}times{% endif %}-circle"></i>
+                <span>{{ task.title }}</span>
+                <span class="task-pts">{{ task.earned }}/{{ task.max_points }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="share-landing-cta">
+            <a href="/challenges/{{ p.challenge_id }}" class="btn-primary btn-lg btn-block"><i class="fas fa-play"></i> {{ t.share_beat_pt or 'Beat This Score — Start Lab' }}</a>
+            <a href="/challenges" class="btn-secondary btn-block">{{ t.challenges_back or 'All Challenges' }}</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="share-landing-share-row">
+        <button type="button" class="btn-secondary" onclick="navigator.clipboard.writeText(location.href);this.textContent='Copied!'">
+            <i class="fas fa-copy"></i> {{ t.share_copy_link_page or 'Copy this page link' }}
+        </button>
+    </div>
+
+    <p class="share-landing-footer">{{ t.share_footer or 'Free CCNA prep + auto-graded Packet Tracer labs' }}</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}{{ t.nav_challenges or 'PT Challenges' }} — SubnetMaster AI{% endblock %}
+{% block content %}
+
+<div class="hero-banner challenges-hero">
+    <div class="hero-content">
+        <span class="hero-badge"><i class="fas fa-trophy"></i> {{ t.challenges_badge or 'Packet Tracer Challenge Generator' }}</span>
+        <h1>{{ t.challenges_title or 'Earn Points. Master Subnetting.' }}</h1>
+        <p>{{ t.challenges_subtitle or 'AI gives you tasks — configure in Packet Tracer — upload your .pkt — auto-grade awards points per task.' }}</p>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <span class="hero-stat-value">{{ challenges|length }}</span>
+                <span class="hero-stat-label">{{ t.challenges_available or 'Challenges' }}</span>
+            </div>
+            <div class="hero-stat">
+                <span class="hero-stat-value" id="dashboard-score">{{ challenge_points }}</span>
+                <span class="hero-stat-label">{{ t.nav_your_score or 'Your Points' }}</span>
+            </div>
+            <div class="hero-stat">
+                <span class="hero-stat-value">{{ progress|length }}</span>
+                <span class="hero-stat-label">{{ t.challenges_started or 'Started' }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="challenge-grid">
+    {% for c in challenges %}
+    {% set prog = progress.get(c.id, {}) %}
+    <article class="challenge-card" style="--challenge-color: {{ c.color }}">
+        <div class="challenge-card-header">
+            <div class="challenge-icon">
+                <i class="fas {{ c.icon }}"></i>
+            </div>
+            <span class="difficulty-badge difficulty-{{ c.difficulty }}">{{ c.difficulty }}</span>
+        </div>
+        <h2>{{ c.title }}</h2>
+        <p class="challenge-desc">{{ c.description }}</p>
+        <div class="challenge-meta">
+            <span><i class="fas fa-network-wired"></i> {{ c.base_network }}</span>
+            <span><i class="fas fa-list-check"></i> {{ c.task_count }} {{ t.challenges_tasks or 'tasks' }}</span>
+            <span><i class="fas fa-star"></i> {{ c.total_points }} pts</span>
+        </div>
+        {% if prog.best_score %}
+        <div class="challenge-progress-bar">
+            <div class="challenge-progress-fill" style="width: {{ (prog.best_score / c.total_points * 100)|round }}%"></div>
+        </div>
+        <small class="challenge-best">{{ t.challenges_best or 'Best score' }}: {{ prog.best_score }}/{{ c.total_points }}</small>
+        {% endif %}
+        <a href="/challenges/{{ c.id }}" class="btn-primary challenge-start-btn">
+            <i class="fas fa-play"></i>
+            {% if prog.attempts %}{{ t.challenges_continue or 'Continue' }}{% else %}{{ t.challenges_start or 'Start Challenge' }}{% endif %}
+        </a>
+    </article>
+    {% endfor %}
+</div>
+
+{% if recent_shares %}
+<div class="card community-shares-card">
+    <h2 class="card-title"><i class="fas fa-share-nodes"></i> {{ t.share_community or 'Recent Lab Results' }}</h2>
+    <p class="share-community-desc">{{ t.share_community_desc or 'Auto-graded Packet Tracer scores — tap to beat them.' }}</p>
+    <div class="community-shares-grid">
+        {% for s in recent_shares %}
+        {% set p = s.payload %}
+        <a href="/share/{{ s.id }}" class="community-share-card" style="--challenge-color: {{ p.color or '#0061a4' }}">
+            <div class="cs-header">
+                <span class="difficulty-badge difficulty-{{ p.difficulty }}">{{ p.difficulty }}</span>
+                {% if p.perfect %}<span class="cs-perfect"><i class="fas fa-crown"></i></span>{% endif %}
+            </div>
+            <strong class="cs-title">{{ p.challenge_title }}</strong>
+            <div class="cs-score">{{ p.round_score }}<span>/{{ p.max_score }}</span></div>
+            <div class="cs-meta">
+                <span>{{ s.player_name }}</span>
+                <span>{{ p.tasks_passed }}/{{ p.tasks_total }} tasks</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if global_pt_board %}
+<div class="card global-leaderboard-card">
+    <h2 class="card-title"><i class="fas fa-users"></i> {{ t.global_pt_leaderboard or 'PT Lab Scoreboard' }} — {{ t.username_who_scored or 'Who scored what' }}</h2>
+    <div class="global-pt-table">
+        <div class="global-pt-header">
+            <span>#</span>
+            <span>{{ t.username or 'Username' }}</span>
+            <span>{{ t.challenges_task_list or 'Lab' }}</span>
+            <span>{{ t.ccna_score or 'Score' }}</span>
+            <span>{{ t.challenges_tasks or 'Tasks' }}</span>
+        </div>
+        {% for entry in global_pt_board %}
+        <div class="global-pt-row {% if entry.rank <= 3 %}top-{{ entry.rank }}{% endif %} {% if entry.username == username %}is-you{% endif %}">
+            <span class="lb-rank">#{{ entry.rank }}</span>
+            <span class="lb-user">{{ entry.username }}{% if entry.username == username %} <em class="you-tag">{{ t.username_you or 'you' }}</em>{% endif %}</span>
+            <span class="pt-lab-title">{{ entry.challenge_title }}</span>
+            <span class="pt-score-val">{{ entry.round_score }}/{{ entry.max_score }}</span>
+            <span>{{ entry.tasks_passed }}/{{ entry.tasks_total }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="card leaderboard-card">
+    <h2 class="card-title"><i class="fas fa-ranking-star"></i> {{ t.challenges_leaderboard or 'Your Points' }}</h2>
+    <div class="leaderboard-table">
+        {% for entry in leaderboard %}
+        <div class="leaderboard-row">
+            <span class="lb-rank">#{{ entry.rank }}</span>
+            <span class="lb-name"><i class="fas fa-user-graduate"></i> {{ username }}</span>
+            <span class="lb-points">{{ entry.points }} pts</span>
+            <span class="lb-challenges">{{ entry.challenges }} {{ t.challenges_completed or 'completed' }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card how-it-works">
+    <h2 class="card-title"><i class="fas fa-circle-info"></i> {{ t.challenges_how or 'How It Works' }}</h2>
+    <div class="steps-grid">
+        <div class="step-card">
+            <span class="step-num">1</span>
+            <h3>{{ t.challenges_step1_title or 'Pick a Challenge' }}</h3>
+            <p>{{ t.challenges_step1_desc or 'Choose difficulty from beginner to CCNA expert.' }}</p>
+        </div>
+        <div class="step-card">
+            <span class="step-num">2</span>
+            <h3>{{ t.challenges_step2_title or 'Download Starter Lab' }}</h3>
+            <p>{{ t.challenges_step2_desc or 'Get a real .pkt topology — configure router, switch, and PCs.' }}</p>
+        </div>
+        <div class="step-card">
+            <span class="step-num">3</span>
+            <h3>{{ t.challenges_step3_title or 'Configure in PT' }}</h3>
+            <p>{{ t.challenges_step3_desc or 'Follow task checklist. Hostnames, VLANs, IPs, gateways.' }}</p>
+        </div>
+        <div class="step-card">
+            <span class="step-num">4</span>
+            <h3>{{ t.challenges_step4_title or 'Upload & Grade' }}</h3>
+            <p>{{ t.challenges_step4_desc or 'Submit your .pkt — instant auto-check, points per task.' }}</p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+{% block title %}{{ t.ccna_quiz or 'CCNA Quiz' }} — SubnetMaster AI{% endblock %}
+{% block content %}
+
+{% if finished and summary %}
+{% set share_type = 'ccna' %}
+<div class="card ccna-results-card">
+    <div class="ccna-results-header">
+        <div class="ccna-grade-ring grade-{{ summary.grade }}">
+            <span class="ccna-grade-letter">{{ summary.grade }}</span>
+            <span class="ccna-grade-pct">{{ summary.score_pct }}%</span>
+        </div>
+        <div>
+            <h1>{{ t.ccna_results or 'Quiz Complete!' }}</h1>
+            <p>{{ summary.correct }} / {{ summary.total }} {{ t.ccna_correct or 'correct' }} — {{ t.ccna_mode or 'Mode' }}: {{ summary.mode|capitalize }}</p>
+            {% if summary.elapsed_display %}
+            <p class="time-result"><i class="fas fa-stopwatch"></i> {{ t.ccna_time_taken or 'Time' }}: <strong>{{ summary.elapsed_display }}</strong>
+                {% if summary.time_limit_display %} / {{ summary.time_limit_display }} {{ t.ccna_limit or 'limit' }}
+                {% if summary.beat_the_clock %}<span class="beat-clock">✓ {{ t.ccna_beat_clock or 'Beat the clock!' }}</span>{% endif %}
+                {% endif %}
+            </p>
+            {% endif %}
+            {% if summary.attempt_analysis and summary.attempt_analysis.verdict != 'first' %}
+            <div class="vs-last-banner verdict-{{ summary.attempt_analysis.verdict }}">
+                <strong>{{ t.ccna_vs_last or 'vs last try' }}:</strong>
+                {% if summary.attempt_analysis.score_delta > 0 %}
+                <span class="delta-good">+{{ summary.attempt_analysis.score_delta }}% {{ t.ccna_score or 'score' }}</span>
+                {% elif summary.attempt_analysis.score_delta < 0 %}
+                <span class="delta-bad">{{ summary.attempt_analysis.score_delta }}% {{ t.ccna_score or 'score' }}</span>
+                {% else %}
+                <span class="delta-same">{{ t.ccna_same_score or 'same score' }}</span>
+                {% endif %}
+                ·
+                {% if summary.attempt_analysis.time_better %}
+                <span class="delta-good">{{ summary.attempt_analysis.time_delta_display }} {{ t.ccna_faster or 'faster' }}</span>
+                {% elif summary.attempt_analysis.time_delta_sec > 0 %}
+                <span class="delta-bad">{{ summary.attempt_analysis.time_delta_display }} {{ t.ccna_slower or 'slower' }}</span>
+                {% endif %}
+                — {{ t['ccna_verdict_' + summary.attempt_analysis.verdict] or summary.attempt_analysis.verdict_label }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if summary.by_topic %}
+    <div class="ccna-topic-scores">
+        <h3>{{ t.ccna_by_topic or 'By Topic' }}</h3>
+        {% for topic, data in summary.by_topic.items() %}
+        <div class="topic-score-row">
+            <span>{{ topic }}</span>
+            <div class="topic-score-bar">
+                <div class="topic-score-fill" style="width: {{ (data.correct / data.total * 100)|round }}%"></div>
+            </div>
+            <span>{{ data.correct }}/{{ data.total }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="ccna-review-list">
+        <h3>{{ t.ccna_review or 'Review Answers' }}</h3>
+        {% for r in summary.results %}
+        <div class="ccna-review-row {% if r.correct %}review-pass{% else %}review-fail{% endif %}">
+            <i class="fas fa-{% if r.correct %}check{% else %}times{% endif %}-circle"></i>
+            <div>
+                <strong>#{{ r.quiz_id }}</strong> <span class="topic-tag">{{ r.topic }}</span>
+                <p>{{ r.question }}</p>
+                {% if not r.correct %}
+                <small>{{ t.ccna_your_answer or 'Your answer' }}: {{ r.your_answer }} → {{ t.ccna_correct_answer or 'Correct' }}: {{ r.correct_answer }}</small>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="actions">
+        <a href="/ccna" class="btn-primary"><i class="fas fa-redo"></i> {{ t.ccna_try_again or 'Try Again' }}</a>
+        {% if share_url %}
+        <a href="{{ share_url }}" class="btn-secondary" target="_blank"><i class="fas fa-share-nodes"></i> {{ t.share_view_link or 'View share page' }}</a>
+        {% endif %}
+        <a href="/ccna/leaderboard" class="btn-secondary"><i class="fas fa-ranking-star"></i> {{ t.ccna_leaderboard or 'Leaderboard' }}</a>
+    </div>
+</div>
+
+{% include "share_panel.html" %}
+<script src="{{ url_for('static', filename='share_card.js') }}"></script>
+<script>
+function buildCcnaCardData() {
+    return {
+        type: 'ccna',
+        player_name: document.querySelector('.share-name-input')?.value || {{ username|tojson }},
+        mode: {{ summary.mode|tojson }},
+        score_pct: {{ summary.score_pct }},
+        grade: {{ summary.grade|tojson }},
+        correct: {{ summary.correct }},
+        total: {{ summary.total }},
+        elapsed_display: {{ summary.elapsed_display|tojson if summary.elapsed_display else 'null' }},
+        beat_the_clock: {{ summary.beat_the_clock|tojson }},
+    };
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const panel = document.getElementById('share-panel');
+    ShareCard.initSharePanel(panel, () => ({
+        type: 'ccna',
+        from_session: true,
+        payload: {
+            mode: {{ summary.mode|tojson }},
+            score_pct: {{ summary.score_pct }},
+            grade: {{ summary.grade|tojson }},
+            correct: {{ summary.correct }},
+            total: {{ summary.total }},
+            elapsed_display: {{ summary.elapsed_display|tojson if summary.elapsed_display else 'null' }},
+            beat_the_clock: {{ summary.beat_the_clock|tojson }},
+            time_limit_display: {{ summary.time_limit_display|tojson if summary.time_limit_display else 'null' }},
+        },
+    }));
+
+    {% if share_url %}
+    ShareCard.preloadShare(panel, {{ share_url|tojson }}, buildCcnaCardData());
+    const createBtn = panel?.querySelector('.share-create-btn');
+    if (createBtn) {
+        createBtn.innerHTML = '<i class="fas fa-check"></i> {{ t.share_link_ready or "Share Link Ready" }}';
+        createBtn.classList.add('share-ready-btn');
+    }
+    {% endif %}
+
+    panel?.querySelector('.share-name-input')?.addEventListener('input', () => {
+        const canvas = panel.querySelector('.share-canvas');
+        if (canvas) ShareCard.drawShareCard(canvas, buildCcnaCardData());
+    });
+});
+</script>
+
+{% else %}
+<div class="ccna-quiz-header">
+    <a href="/ccna" class="back-link"><i class="fas fa-arrow-left"></i> {{ t.ccna_back or 'Exit Quiz' }}</a>
+    <div class="quiz-timer-wrap {% if timer.timer_type == 'countdown' %}timer-countdown{% else %}timer-stopwatch{% endif %}">
+        <i class="fas fa-{% if timer.timer_type == 'countdown' %}hourglass-half{% else %}stopwatch{% endif %}"></i>
+        <span class="quiz-timer-label">{% if timer.timer_type == 'countdown' %}{{ t.ccna_time_left or 'Time left' }}{% else %}{{ t.ccna_elapsed or 'Elapsed' }}{% endif %}</span>
+        <span id="quiz-timer" class="quiz-timer-value">{{ timer.formatted_remaining or timer.formatted_elapsed }}</span>
+    </div>
+    <div class="quiz-progress-bar-wrap">
+        <div class="quiz-progress-bar">
+            <div class="quiz-progress-fill" id="progress-fill" style="width: {{ (progress.current / progress.total * 100)|round }}%"></div>
+        </div>
+        <span class="quiz-progress-text" id="progress-text">{{ progress.current }} / {{ progress.total }}</span>
+    </div>
+</div>
+
+<div class="card ccna-question-card" id="question-card">
+    <div class="question-meta">
+        <span class="topic-tag">{{ question.topic_label }}</span>
+        <span class="question-num">#{{ question.quiz_id }}</span>
+    </div>
+    <div id="exhibit-wrap" class="ccna-exhibit-wrap" {% if not question.image %}style="display:none"{% endif %}>
+        <img id="exhibit-img" class="ccna-exhibit-img" src="{% if question.image %}{{ url_for('static', filename=question.image) }}{% endif %}" alt="Exhibit">
+    </div>
+    <h2 class="ccna-question-text" id="question-text">{{ question.question }}</h2>
+
+    <div class="ccna-options" id="options-list">
+        {% for letter in ['A','B','C','D'] %}
+        <button type="button" class="ccna-option" data-letter="{{ letter }}" onclick="selectOption('{{ letter }}')">
+            <span class="option-letter">{{ letter }}</span>
+            <span class="option-text">{{ question.options[letter] }}</span>
+        </button>
+        {% endfor %}
+    </div>
+
+    <div id="feedback-box" class="feedback-box" style="display:none"></div>
+
+    <div class="quiz-actions">
+        <button class="btn-primary" id="submit-btn" onclick="submitAnswer()" disabled>
+            <i class="fas fa-check"></i> {{ t.ccna_submit or 'Submit Answer' }}
+        </button>
+        <button class="btn-secondary" id="next-btn" onclick="nextQuestion()" style="display:none">
+            {{ t.ccna_next or 'Next Question' }} <i class="fas fa-arrow-right"></i>
+        </button>
+        <button class="btn-secondary" id="finish-btn" onclick="finishQuiz()" style="display:none">
+            <i class="fas fa-flag-checkered"></i> {{ t.ccna_finish or 'Finish Quiz' }}
+        </button>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='ccna_timer.js') }}"></script>
+<script>
+let currentQuizId = {{ question.quiz_id }};
+const quizMode = "{{ progress.mode }}";
+let quizTimer = null;
+let selectedAnswer = null;
+let answered = false;
+
+function selectOption(letter) {
+    if (answered && quizMode !== 'practice') return;
+    if (answered && quizMode === 'practice') return;
+    selectedAnswer = letter;
+    document.querySelectorAll('.ccna-option').forEach(el => {
+        el.classList.toggle('selected', el.dataset.letter === letter);
+    });
+    document.getElementById('submit-btn').disabled = false;
+}
+
+async function submitAnswer() {
+    if (!selectedAnswer || answered) return;
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+
+    const res = await fetch('/ccna/answer', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({quiz_id: currentQuizId, answer: selectedAnswer}),
+    });
+    const data = await res.json();
+    answered = true;
+
+    document.querySelectorAll('.ccna-option').forEach(el => {
+        const l = el.dataset.letter;
+        el.classList.remove('selected');
+        if (l === data.correct_answer) el.classList.add('correct');
+        else if (l === selectedAnswer && !data.correct) el.classList.add('wrong');
+        el.disabled = true;
+    });
+
+    const fb = document.getElementById('feedback-box');
+    fb.style.display = 'block';
+    fb.className = 'feedback-box ' + (data.correct ? 'feedback-pass' : 'feedback-fail');
+    const exp = data.explanation || {};
+    let expHtml = '';
+    if (typeof exp === 'object' && exp.concept) {
+        expHtml = `<div class="explain-row"><strong>💡 Concept:</strong> ${exp.concept}</div>
+            <div class="explain-row"><strong>🔍 Logic:</strong> ${exp.logic}</div>
+            <div class="explain-row exam-trick-row"><strong>🎯 Exam Trick:</strong> ${exp.exam_trick}</div>`;
+    } else if (exp) {
+        expHtml = `<p class="explanation">${exp}</p>`;
+    }
+    fb.innerHTML = `<strong>${data.correct ? '✓ Correct!' : '✗ Incorrect — Answer: ' + data.correct_answer}</strong>${expHtml}`;
+
+    const isLast = {{ progress.current }} >= {{ progress.total }};
+    if (isLast) {
+        document.getElementById('finish-btn').style.display = 'inline-flex';
+    } else {
+        document.getElementById('next-btn').style.display = 'inline-flex';
+        // Auto-advance after showing explanation (2.5s)
+        setTimeout(() => nextQuestion(), 2500);
+    }
+}
+
+function loadQuestion(q, progress) {
+    answered = false;
+    selectedAnswer = null;
+    window.currentQuizId = q.quiz_id;
+
+    const exhibitWrap = document.getElementById('exhibit-wrap');
+    const exhibitImg = document.getElementById('exhibit-img');
+    if (q.image) {
+        exhibitImg.src = '/static/' + q.image;
+        exhibitWrap.style.display = 'block';
+    } else {
+        exhibitImg.removeAttribute('src');
+        exhibitWrap.style.display = 'none';
+    }
+
+    document.getElementById('question-text').textContent = q.question;
+    document.querySelector('.topic-tag').textContent = q.topic_label || q.topic;
+    document.querySelector('.question-num').textContent = '#' + q.quiz_id;
+
+    document.querySelectorAll('.ccna-option').forEach((el, i) => {
+        const l = ['A','B','C','D'][i];
+        el.dataset.letter = l;
+        el.className = 'ccna-option';
+        el.disabled = false;
+        el.onclick = () => selectOption(l);
+        el.querySelector('.option-letter').textContent = l;
+        el.querySelector('.option-text').textContent = q.options[l];
+    });
+
+    document.getElementById('feedback-box').style.display = 'none';
+    document.getElementById('next-btn').style.display = 'none';
+    document.getElementById('finish-btn').style.display = 'none';
+    document.getElementById('submit-btn').disabled = true;
+
+    if (progress) {
+        document.getElementById('progress-text').textContent = progress.current + ' / ' + progress.total;
+        document.getElementById('progress-fill').style.width = (progress.current / progress.total * 100) + '%';
+    }
+}
+
+async function nextQuestion() {
+    const res = await fetch('/ccna/next', {method: 'POST', credentials: 'same-origin'});
+    const data = await res.json();
+    if (data.finished) {
+        window.location.href = '/ccna/quiz';
+    } else if (data.question) {
+        loadQuestion(data.question, data.progress);
+    } else {
+        window.location.reload();
+    }
+}
+
+async function finishQuiz() {
+    if (quizTimer) quizTimer.stop();
+    await fetch('/ccna/finish', {method: 'POST', credentials: 'same-origin'});
+    window.location.href = '/ccna/quiz';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    quizTimer = initCcnaTimer({
+        timerType: "{{ timer.timer_type }}",
+        startedAt: {{ timer.started_at or 'Math.floor(Date.now()/1000)' }},
+        limitSec: {{ timer.time_limit_sec if timer.time_limit_sec else 'null' }},
+        onExpire: () => {
+            alert("{{ t.ccna_time_up or 'Time is up! Exam auto-submitted.' }}");
+            finishQuiz();
+        },
+    });
+});
+</script>
+{% endif %}
+
+{% endblock %}
