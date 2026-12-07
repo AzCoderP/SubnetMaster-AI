@@ -235,6 +235,8 @@ def analyze_teacher_mode(
         topology = parse_topology(xml_bytes)
     except Exception as exc:
         return {"success": False, "error": f"Could not read .pkt file: {exc}"}
+    if not any(topology.values()):
+        return {"success": False, "error": "No readable devices in this lab; a score cannot be calculated."}
 
     issues: list[dict[str, Any]] = []
     fix_cli_blocks: list[str] = []
@@ -610,6 +612,10 @@ def analyze_teacher_mode(
     health = 100
     if issues:
         health = max(0, 100 - error_count * 15 - warning_count * 5)
+    if not expected_results:
+        from lab_analyzer import diagnose, score_checks
+        devices = [{**device, "kind": kind} for key, kind in (("routers", "router"), ("switches", "switch"), ("pcs", "endpoint"), ("other", "other")) for device in topology[key]]
+        health = score_checks(diagnose(devices))["percent"]
 
     return {
         "success": True,
@@ -630,6 +636,7 @@ def analyze_teacher_mode(
         "error_count": error_count,
         "warning_count": warning_count,
         "health_score": health,
+        "score_basis": "Static diagnostic checks only; not overall lab correctness" if not expected_results else "Legacy reference-plan health heuristic; not a complete task rubric",
         "fix_script": combined_cli,
         "status": "clean" if not issues else ("critical" if error_count else "warnings"),
     }

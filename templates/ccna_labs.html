@@ -5,6 +5,7 @@
 <div class="hero-banner ccna-hero">
     <h1><i class="fas fa-flask"></i> {{ t.ccna_labs_title or 'CCNA Packet Tracer Labs' }}</h1>
     <p>{{ t.ccna_labs_subtitle or 'Labs from itexamanswers.net + your local PDFs + SubnetMaster Challenges.' }}</p>
+    <a href="/lab-check" class="btn-primary"><i class="fas fa-file-circle-check"></i>{{ ui.lab_check }}</a>
 </div>
 
 {% for mod in modules %}

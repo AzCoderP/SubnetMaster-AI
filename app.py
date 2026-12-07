@@ -4,6 +4,12 @@ import os
 import io
 import requests
 from dotenv import load_dotenv
+load_dotenv()  # AI modules read their credentials during import.
+import secrets
+from project_store import list_projects, save_project, get_project
+from ui_copy import get_ui_copy
+from academy_view import build_academy_view
+from lab_analyzer import analyze_lab
 
 from werkzeug.utils import secure_filename
 from vlsm_engine import (
@@ -130,8 +136,22 @@ import io
 load_dotenv()
 
 app = Flask(__name__)
+app.config["TEMPLATES_AUTO_RELOAD"] = True
 # SECURITY: Never hardcode secrets. Load from env or generate random.
-app.secret_key = os.getenv("FLASK_SECRET_KEY") or os.urandom(32).hex()
+def _persistent_secret():
+    configured = os.getenv("FLASK_SECRET_KEY")
+    if configured:
+        return configured
+    keyfile = Path(__file__).parent / 'data' / '.session-key'
+    keyfile.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with keyfile.open('x', encoding='ascii') as handle:
+            handle.write(secrets.token_hex(32))
+    except FileExistsError:
+        pass
+    return keyfile.read_text(encoding='ascii').strip()
+
+app.secret_key = _persistent_secret()
 
 # SECURITY: Limit upload size (e.g. PKT files)
 app.config['MAX_CONTENT_LENGTH'] = 8 * 1024 * 1024  # 8 MB
@@ -166,11 +186,12 @@ def _normalize_result(r: dict) -> dict:
             nr['subnet_mask'] = str(net.netmask)
         if not nr['broadcast']:
             nr['broadcast'] = str(net.broadcast_address)
-        hosts = list(net.hosts())
-        if not nr['first_host'] and hosts:
-            nr['first_host'] = str(hosts[0])
-        if not nr['last_host'] and hosts:
-            nr['last_host'] = str(hosts[-1])
+        first = net.network_address + (1 if net.prefixlen < (31 if net.version == 4 else 127) else 0)
+        last = net.broadcast_address - (1 if net.version == 4 and net.prefixlen < 31 else 0)
+        if not nr['first_host']:
+            nr['first_host'] = str(first)
+        if not nr['last_host']:
+            nr['last_host'] = str(last)
     except Exception:
         pass
 
@@ -207,7 +228,7 @@ seed_initial_data_if_empty()
 @app.route('/favicon.ico')
 def favicon():
     # Tiny inline favicon to stop 404 noise in logs/demos
-    svg = b'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">\U0001F310</text></svg>'''
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🌐</text></svg>'.encode('utf-8')
     return app.response_class(svg, mimetype='image/svg+xml')
 
 
@@ -220,6 +241,7 @@ def inject_globals():
         "ccna_best_score": session.get("ccna_best_score", 0),
         "has_results": bool(session.get("results")),
         "username": get_username(session),
+        "ui": get_ui_copy(get_lang()),
     }
 
 
@@ -366,7 +388,68 @@ def set_lang(lang):
 @app.route("/", methods=["GET"])
 def index():
     t = get_translations(get_lang())
-    return render_template("index.html", t=t)
+    return render_template("index.html", t=t, projects=list_projects(_project_owner())[:4])
+
+
+def _project_owner():
+    if not session.get("project_owner"):
+        session["project_owner"] = secrets.token_hex(16)
+    from portal_store import owner_id
+    return owner_id()
+
+
+@app.route("/planner")
+@app.route("/designer")
+@app.route("/radar")
+def planner_workspace():
+    mode = {"/designer": "ai", "/radar": "radar"}.get(request.path, "manual")
+    if mode == "radar":
+        return render_template("radar.html")
+    return render_template("planner.html", mode=mode)
+
+
+@app.route("/configurations")
+@app.route("/reports")
+def plan_workspace():
+    results = [_normalize_result(r) for r in session.get("results", [])]
+    template = "configurations.html" if request.path == "/configurations" else "reports.html"
+    if not results:
+        return render_template(template, results=[])
+    base = session.get("base_network", "")
+    return render_template(template, **build_result_context(results, base, get_network_summary(base, results), get_translations(get_lang())))
+
+
+@app.route("/projects")
+def projects_page():
+    return render_template("projects.html", projects=list_projects(_project_owner()))
+
+
+@app.route("/projects/save", methods=["POST"])
+def project_save():
+    ui = get_ui_copy(get_lang())
+    if not session.get("results"):
+        flash(ui["required_plan"], "warning")
+        return redirect(url_for("planner_workspace"))
+    plan = {key: session.get(key) for key in ("results", "base_network", "design_source", "ai_design_description", "ai_design_notes")}
+    save_project(_project_owner(), request.form.get("name", ""), plan)
+    flash(ui["saved"], "success")
+    return redirect(url_for("projects_page"))
+
+
+@app.route("/projects/<project_id>/open", methods=["POST"])
+def project_open(project_id):
+    project = get_project(_project_owner(), project_id)
+    if not project:
+        flash(get_ui_copy(get_lang())["not_found"], "warning")
+        return redirect(url_for("projects_page"))
+    for key in ("results", "base_network", "design_source", "ai_design_description", "ai_design_notes"):
+        session[key] = project.get(key)
+    return redirect(url_for("result_page"))
+
+
+@app.route("/settings")
+def workspace_settings():
+    return render_template("settings.html")
 
 
 @app.route("/demo")
@@ -444,10 +527,10 @@ def calculate():
     t = get_translations(get_lang())
 
     if not base_network:
-        return render_template("index.html", error=t["error_empty_network"], t=t)
+        return render_template("planner.html", mode="manual", error=t["error_empty_network"], t=t)
 
     if not departments:
-        return render_template("index.html", error=t["error_empty_department"], t=t)
+        return render_template("planner.html", mode="manual", error=t["error_empty_department"], t=t)
 
     # Use unified smart calculator (supports IPv4 + IPv6)
     if calculate_subnet_plan:
@@ -457,14 +540,14 @@ def calculate():
         version = get_ip_version(base_network)
 
     if error:
-        return render_template("index.html", error=error, t=t)
+        return render_template("planner.html", mode="manual", error=error, t=t)
 
     results = [_normalize_result(r) for r in results]
     summary = get_network_summary(base_network, results)
     summary["version"] = version or get_ip_version(base_network)
 
     # Generate Excel & PDF Reports (sanitized names)
-    safe_base = _safe_export_name(base_network, "report")
+    safe_base = _safe_export_name(base_network, "report") + "_" + secrets.token_hex(12)
     excel_filename = f"exports/{safe_base}.xlsx"
     pdf_filename = f"exports/SubnetMaster_Audit_{safe_base.split('_',1)[-1] if '_' in safe_base else safe_base}.pdf"
 
@@ -483,6 +566,11 @@ def calculate():
     except Exception as e:
         print(f"Report generation error: {e}")
 
+    for generated in (excel_filename, pdf_filename):
+        try:
+            Path(generated).unlink(missing_ok=True)
+        except OSError:
+            pass
     session["results"] = results
     session["base_network"] = base_network
     session["design_source"] = "manual"
@@ -988,11 +1076,11 @@ def export_excel():
 
     notes = session.get("ai_design_notes", "")
     safe_name = secure_filename(base_network.replace("/", "_")) or "network"
-    excel_path = os.path.join("exports", f"SubnetMaster_Report_{safe_name}.xlsx")
-    os.makedirs("exports", exist_ok=True)
+    excel_path = io.BytesIO()
 
     try:
         generate_excel(results, base_network, excel_path, design_notes=notes)
+        excel_path.seek(0)
         return send_file(
             excel_path,
             download_name=f"SubnetMaster_Boss_Report_{safe_name}.xlsx",
@@ -1020,7 +1108,14 @@ def api_conflict_radar():
             departments[name] = count
 
     existing_raw = data.get("existing_subnets") or ""
-    report = analyze_conflict_radar(base_network, departments, existing_raw)
+    planned_results = None
+    if data.get("use_current_plan"):
+        planned_results = session.get("results") or []
+        if not planned_results:
+            return jsonify({"success": False, "error": get_ui_copy(get_lang())["required_plan"]}), 400
+        base_network = session.get("base_network", "")
+        departments = {r["department"]: r["required"] for r in planned_results}
+    report = analyze_conflict_radar(base_network, departments, existing_raw, planned_results=planned_results)
     return jsonify({"success": True, **report})
 
 
@@ -1297,7 +1392,11 @@ def export_aws_terraform():
         flash("No calculations found. Please calculate subnets first.", "warning")
         return redirect(url_for('index'))
 
-    terraform_config = generate_aws_terraform(results, base_network)
+    try:
+        terraform_config = generate_aws_terraform(results, base_network)
+    except ValueError as exc:
+        flash(str(exc), "error")
+        return redirect('/cloud')
 
     return send_file(
         io.BytesIO(terraform_config.encode()),
@@ -1317,7 +1416,11 @@ def export_aws_cloudformation():
         flash("No calculations found. Please calculate subnets first.", "warning")
         return redirect(url_for('index'))
 
-    cf_config = generate_aws_cloudformation(results, base_network)
+    try:
+        cf_config = generate_aws_cloudformation(results, base_network)
+    except ValueError as exc:
+        flash(str(exc), "error")
+        return redirect("/cloud")
 
     return send_file(
         io.BytesIO(cf_config.encode()),
@@ -1442,7 +1545,11 @@ def export_azure_arm():
         flash("No calculations found. Please calculate subnets first.", "warning")
         return redirect(url_for('index'))
 
-    arm_config = generate_azure_arm(results, base_network)
+    try:
+        arm_config = generate_azure_arm(results, base_network)
+    except ValueError as exc:
+        flash(str(exc), "error")
+        return redirect("/cloud")
 
     return send_file(
         io.BytesIO(arm_config.encode()),
@@ -1462,7 +1569,11 @@ def export_gcp():
         flash("No calculations found. Please calculate subnets first.", "warning")
         return redirect(url_for('index'))
 
-    gcp_config = generate_gcp_compute(results, base_network)
+    try:
+        gcp_config = generate_gcp_compute(results, base_network)
+    except ValueError as exc:
+        flash(str(exc), "error")
+        return redirect("/cloud")
 
     return send_file(
         io.BytesIO(gcp_config.encode()),
@@ -1840,6 +1951,7 @@ def soc_ndr_pdf():
 
 # ==================== TEACHER MODE ====================
 @app.route("/teacher")
+@app.route("/lab-check")
 def teacher_mode_page():
     t = get_translations(get_lang())
     lang = get_lang()
@@ -1856,6 +1968,63 @@ def teacher_mode_page():
         session_results=session_results,
         session_base=session_base,
     )
+
+
+@app.route("/api/labs/analyze", methods=["POST"])
+def api_lab_analyze():
+    upload = request.files.get("pkt_file")
+    if not upload or not (upload.filename or "").lower().endswith(".pkt"):
+        return jsonify(success=False, error=".pkt faylı seçin. / Select a .pkt file."), 400
+    mode = request.form.get("mode", "diagnostic")
+    if mode not in ("diagnostic", "reference", "rubric"):
+        return jsonify(success=False, error="Unknown analysis mode."), 400
+    reference, rubric = None, None
+    if mode == "reference":
+        reference_upload = request.files.get("reference_file")
+        if not reference_upload or not (reference_upload.filename or "").lower().endswith(".pkt"):
+            return jsonify(success=False, error="Müəllimin düzgün .pkt faylını əlavə edin. / Add the correct reference .pkt file."), 400
+        reference = reference_upload.read()
+    if mode == "rubric":
+        rubric_upload = request.files.get("rubric_file")
+        if not rubric_upload or not (rubric_upload.filename or "").lower().endswith(".json"):
+            return jsonify(success=False, error="Qiymətləndirmə qaydaları üçün JSON faylı seçin. / Select a JSON rubric."), 400
+        raw = rubric_upload.read(65537)
+        if len(raw) > 65536:
+            return jsonify(success=False, error="Rubric maximum: 64 KB."), 400
+        try:
+            document = json.loads(raw)
+            rubric = document["rules"]
+        except (ValueError, KeyError, TypeError):
+            return jsonify(success=False, error='JSON format: {"rules": [...]}'), 400
+    try:
+        report = analyze_lab(upload.read(), reference=reference, rubric=rubric)
+    except ValueError as exc:
+        return jsonify(success=False, error=str(exc)), 400
+    except Exception:
+        return jsonify(success=False, error="Fayl oxunmadı. Packet Tracer-də standart .pkt kimi yenidən saxlayın. Zədələnmiş və dəstəklənməyən formatlar qiymətləndirilmir. / Unable to read this lab. Re-save as a standard .pkt; unsupported or corrupt files cannot be graded."), 400
+    report["filename"] = secure_filename(upload.filename) or "lab.pkt"
+    from workspace_extension import save_lab_report
+    report = save_lab_report(report)
+    return jsonify(report)
+
+
+@app.route("/labs/rubric-example.json")
+def lab_rubric_example():
+    example = {"rules": [
+        {"type": "device", "device": "R1", "kind": "router", "points": 10, "title": "Router R1"},
+        {"type": "interface_ipv4", "device": "R1", "interface": "GigabitEthernet0/0", "ip": "192.168.10.1", "mask": "255.255.255.0", "shutdown": False, "points": 30},
+        {"type": "endpoint_ipv4", "device": "PC0", "nic": 0, "ip": "192.168.10.10", "mask": "255.255.255.0", "gateway": "192.168.10.1", "points": 30},
+        {"type": "vlans", "device": "SW1", "vlans": [10, 20], "points": 20},
+        {"type": "config_contains", "device": "R1", "commands": ["ip ssh version 2"], "points": 10},
+    ]}
+    return send_file(io.BytesIO(json.dumps(example, indent=2).encode()), mimetype="application/json", as_attachment=True, download_name="lab-rubric-example.json")
+
+
+@app.errorhandler(413)
+def upload_too_large(error):
+    if request.path.startswith("/api/"):
+        return jsonify(success=False, error="Yüklənən faylların cəmi 8 MB-dan böyükdür. / Total upload limit is 8 MB."), 413
+    return "Upload limit: 8 MB.", 413
 
 
 @app.route("/api/teacher/analyze", methods=["POST"])
@@ -2149,6 +2318,10 @@ def ccna_prep():
     domain_mastery = calculate_domain_mastery(session)
     study_plan = generate_study_plan(session)
     mistake_count = len(get_mistake_questions(session, limit=50))
+    academy = build_academy_view(
+        [get_module(module["id"]) for module in get_all_modules()],
+        stats, _load_ccna_labs().get("labs", []), session,
+    )
 
     return render_template(
         "ccna_prep.html",
@@ -2164,6 +2337,7 @@ def ccna_prep():
         domain_mastery=domain_mastery,
         study_plan=study_plan,
         mistake_count=mistake_count,
+        academy=academy,
         t=t,
     )
 
@@ -2468,6 +2642,10 @@ def ccna_adaptive_next():
         "question": question,
         "stats": get_adaptive_stats(session),
     })
+
+
+from workspace_extension import init_workspace
+init_workspace(app)
 
 
 if __name__ == "__main__":

@@ -64,6 +64,7 @@ tmp_*.pkt
 # === Local runtime / personal data (do not publish) ===
 data/soc/*.json
 data/shares/
+data/projects/
 data/global_leaderboard.json
 data/open_candidates.json
 data/my_notes.json
@@ -96,3 +97,10 @@ node_modules/
 # Nested third-party checkouts
 vendor/
 
+
+# Private workspace state
+data/*.sqlite3*
+data/.session-key
+*.egg-info/
+build/
+dist/

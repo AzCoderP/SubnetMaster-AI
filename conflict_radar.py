@@ -89,6 +89,7 @@ def analyze_conflict_radar(
     base_network: str,
     departments: dict[str, int],
     existing_raw: str = "",
+    planned_results: list[dict] | None = None,
 ) -> dict[str, Any]:
     warnings: list[str] = []
     conflicts: list[dict] = []
@@ -154,7 +155,11 @@ def analyze_conflict_radar(
     existing_networks = [(e["cidr"], "existing", e["label"]) for e in existing_entries]
     conflicts.extend(_find_overlaps(existing_networks))
 
-    results, vlsm_error = calculate_vlsm(base_cidr, departments)
+    # Saved/demo plans can use deliberate allocations; check those exact CIDRs.
+    if planned_results is not None:
+        results, vlsm_error = planned_results, None
+    else:
+        results, vlsm_error = calculate_vlsm(base_cidr, departments)
     if vlsm_error:
         return {
             "status": "critical",

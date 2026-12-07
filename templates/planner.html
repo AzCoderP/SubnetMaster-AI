@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading"><div><p class="page-breadcrumb">{{ ui.tools }} / {{ ui.designer if mode == 'ai' else (ui.radar if mode == 'radar' else ui.planner) }}</p><h1>{{ ui.designer if mode == 'ai' else (ui.radar if mode == 'radar' else ui.planner) }}</h1><p>{{ ui.designer_intro if mode == 'ai' else (ui.radar_intro if mode == 'radar' else ui.planner_intro) }}</p></div><a href="/demo" class="btn-secondary"><i class="fas fa-play"></i>{{ ui.demo }}</a></div>
+{% if mode == 'manual' %}<button type="button" class="btn-secondary planner-example" onclick="applyPlannerExample()"><i class="fas fa-flask"></i>{{ 'Nümunəni doldur' if session.get('lang', 'az') != 'en' else 'Load example' }}</button>{% endif %}<div class="workspace-tabs"><a href="/planner" class="{{ 'active' if mode == 'manual' }}">{{ ui.planner }}</a><a href="/designer" class="{{ 'active' if mode == 'ai' }}">{{ ui.designer }}</a><a href="/radar" class="{{ 'active' if mode == 'radar' }}">{{ ui.radar }}</a></div>
+<div class="planner-layout"><section class="planner-main">
+{% if mode == 'ai' %}    <div class="card ai-designer-card sm-ai-card">
+        <div class="ai-badge"><i class="fas fa-magic"></i> AI</div>
+        <h2><i class="fas fa-robot"></i> {{ t.ai_designer }}</h2>
+        <p class="ai-subtitle">{{ t.ai_designer_subtitle }}</p>
+
+        <form action="/ai/design" method="POST" id="ai-design-form">
+            <div class="form-group">
+                <label for="ai-description">
+                    <i class="fas fa-comment-dots"></i> {{ t.describe_requirements }}
+                </label>
+                <textarea
+                    name="description"
+                    id="ai-description"
+                    rows="5"
+                    placeholder="{{ t.ai_designer_placeholder }}"
+                    required></textarea>
+
+                <div class="example-prompts">
+                    <span class="example-label">Nümunələr:</span>
+                    <button type="button" class="example-btn" onclick="useExample(0)">HQ + 4 branches + Guest + DMZ</button>
+                    <button type="button" class="example-btn" onclick="useExample(1)">Small company 10.0.0.0/16</button>
+                    <button type="button" class="example-btn" onclick="useExample(2)">Campus with VoIP + CCTV</button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-ai-primary" id="ai-design-btn">
+                <i class="fas fa-wand-magic-sparkles"></i>
+                <span id="ai-btn-text">{{ t.design_with_ai }}</span>
+            </button>
+        </form>
+
+        <div class="sm-ai-footer">
+            <a href="/demo" class="sm-link-demo">
+                <i class="fas fa-play"></i> Nümunə planı aç
+            </a>
+            <span class="sm-muted">Hazır nümunə ilə bütün nəticələri yoxla</span>
+        </div>
+
+        <div id="ai-loading" class="ai-loading hidden">
+            <i class="fas fa-spinner fa-spin"></i> {{ t.ai_designing }}
+        </div>
+    </div>
+
+{% else %}<div class="card" id="manual-calc">
+    {% if error %}
+    <div class="alert error">
+        <i class="fas fa-exclamation-circle"></i>
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form action="/calculate" method="POST" id="calc-form"><h2 class="form-section-title"><span class="step-number">1</span>{{ ui.base }}</h2>
+
+        <div class="form-group">
+            <label for="base-network">
+                <i class="fas fa-globe"></i>
+                {{ t.base_network }}
+            </label>
+            <input type="text"
+                   id="base-network" value="{{ request.form.get('base_network', '') }}"
+                   name="base_network"
+                   placeholder="{{ t.base_network_placeholder }}"
+                   required>
+            <small>{{ t.base_network_examples }}</small>
+        </div>
+
+        <div class="form-group">
+
+            <h2 class="form-section-title"><span class="step-number">2</span>{{ t.departments }}</h2><div class="department-columns"><span>{{ t.department_name }}</span><span>{{ t.host_count }}</span><span></span></div><div id="departments">
+                <div class="dep-row">
+                    <input type="text"
+                           class="dep-name-input" aria-label="{{ t.department_name }}"
+                           name="dep_name"
+                           placeholder="{{ t.department_name }}">
+                    <input type="number"
+                           class="dep-count-input" aria-label="{{ t.host_count }}"
+                           name="dep_count"
+                           placeholder="{{ t.host_count }}"
+                           min="1">
+                    <button type="button"
+                            class="btn-remove"
+                            onclick="removeRow(this)"
+                            title="{{ ui.close }}" aria-label="{{ ui.close }}">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <button type="button"
+                    class="btn-secondary"
+                    onclick="addRow()">
+                <i class="fas fa-plus"></i>
+                {{ t.add_department|replace('+ ', '') }}
+            </button>
+        </div>
+
+        <details class="advanced-radar" {% if mode == 'radar' %}open{% endif %}><summary><i class="fas fa-satellite-dish"></i>{{ ui.radar }}<i class="fas fa-chevron-down"></i></summary>        <div class="form-group">
+            <label for="existing-subnets">
+                <i class="fas fa-radar"></i>
+                {{ t.existing_subnets_label }}
+            </label>
+            <textarea id="existing-subnets"
+                      rows="4"
+                      placeholder="{{ t.existing_subnets_placeholder }}"></textarea>
+            <small>{{ t.existing_subnets_hint }}</small>
+        </div>
+
+        <div id="conflict-radar" class="conflict-radar radar-idle">
+            <div class="radar-visual">
+                <div class="radar-sweep"></div>
+                <div class="radar-center">
+                    <i class="fas fa-satellite-dish" id="radar-icon"></i>
+                </div>
+            </div>
+            <div class="radar-info">
+                <div class="radar-status-row">
+                    <span class="radar-badge" id="radar-badge">STANDBY</span>
+                    <span class="radar-title">{{ t.conflict_radar_title }}</span>
+                </div>
+                <p class="radar-message" id="radar-message">{{ t.conflict_radar_idle }}</p>
+                <ul class="radar-conflicts" id="radar-conflicts"></ul>
+                <div class="radar-preview" id="radar-preview"></div>
+            </div>
+        </div>
+
+</details>
+        <button type="submit" class="btn-primary" id="calc-btn">
+            <i class="fas fa-calculator"></i>
+            {{ t.calculate }}
+        </button>
+    </form>
+</div>
+
+{% endif %}</section><aside class="planner-help panel"><span class="tool-icon blue"><i class="fas fa-network-wired"></i></span><h3>{{ ui.base }}</h3><p>IPv4: <code>10.0.0.0/16</code><br>IPv6: <code>2001:db8::/48</code></p><div class="help-divider"></div><h3>{{ ui.subnets }}</h3><p>{{ 'Hər şöbə üçün ad və cihaz sayı daxil et. Böyük subnetlər əvvəl yerləşdirilir.' if session.get('lang', 'az') != 'en' else 'Add a name and device count for each department. Larger subnets are allocated first.' }}</p><a href="/ccna/learn/subnetting" class="text-link">{{ ui.learning }} <i class="fas fa-arrow-up-right-from-square"></i></a></aside></div>
+<script>
+let radarTimer = null;
+let radarCanCalculate = true;
+
+function applyPlannerExample() {
+    document.getElementById('base-network').value = '10.0.0.0/16';
+    while (document.querySelectorAll('.dep-row').length < 5) addRow();
+    const example = [['Baş ofis',350],['Bakı filialı',150],['Gəncə filialı',70],['Guest',150],['DMZ',30]];
+    document.querySelectorAll('.dep-row').forEach((row,i) => { if (example[i]) {row.querySelector('.dep-name-input').value=example[i][0];row.querySelector('.dep-count-input').value=example[i][1];} });
+    scheduleRadarScan();
+}
+function addRow() {
+    const div = document.createElement("div");
+    div.className = "dep-row";
+    div.innerHTML = `
+        <input type="text" class="dep-name-input" aria-label="{{ t.department_name }}" name="dep_name" placeholder="{{ t.department_name }}">
+        <input type="number" class="dep-count-input" aria-label="{{ t.host_count }}" name="dep_count" placeholder="{{ t.host_count }}" min="1">
+        <button type="button" class="btn-remove" onclick="removeRow(this)" title="{{ ui.close }}" aria-label="{{ ui.close }}">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    document.getElementById("departments").appendChild(div);
+    bindRadarInputs();
+    scheduleRadarScan();
+}
+
+function removeRow(btn) {
+    const rows = document.querySelectorAll(".dep-row");
+    if (rows.length > 1) btn.parentElement.remove();
+    scheduleRadarScan();
+}
+
+function collectRadarPayload() {
+    const departments = [];
+    document.querySelectorAll(".dep-row").forEach(row => {
+        const name = row.querySelector(".dep-name-input")?.value.trim();
+        const count = parseInt(row.querySelector(".dep-count-input")?.value || "0", 10);
+        if (name && count > 0) departments.push({ name, count });
+    });
+    return {
+        base_network: document.getElementById("base-network")?.value.trim() || "",
+        departments,
+        existing_subnets: document.getElementById("existing-subnets")?.value || "",
+    };
+}
+
+function renderRadar(data) {
+    const panel = document.getElementById("conflict-radar");
+    const badge = document.getElementById("radar-badge");
+    const message = document.getElementById("radar-message");
+    const conflictsEl = document.getElementById("radar-conflicts");
+    const previewEl = document.getElementById("radar-preview");
+    const calcBtn = document.getElementById("calc-btn");
+
+    panel.className = "conflict-radar radar-" + (data.status || "idle");
+    badge.textContent = data.status_label || "STANDBY";
+    message.textContent = data.message || "";
+
+    const items = [...(data.conflicts || []), ...(data.warnings || []).map(w => ({
+        severity: "warning", message: w
+    }))];
+
+    conflictsEl.innerHTML = items.length
+        ? items.map(c => `<li class="radar-item radar-${c.severity || 'warning'}">
+            <i class="fas fa-${c.severity === 'critical' ? 'radiation' : 'exclamation-triangle'}"></i>
+            ${c.message || c}
+           </li>`).join("")
+        : "";
+
+    if (data.preview && data.preview.length) {
+        previewEl.innerHTML = `<div class="preview-title"><i class="fas fa-eye"></i> Live Preview (${data.preview.length} subnets)</div>` +
+            data.preview.map(p =>
+                `<span class="preview-chip">${p.department}: <code>${p.cidr}</code></span>`
+            ).join("");
+    } else {
+        previewEl.innerHTML = "";
+    }
+
+    radarCanCalculate = data.can_calculate !== false;
+    if (calcBtn) {
+        calcBtn.disabled = !radarCanCalculate && data.status === "critical";
+        calcBtn.title = calcBtn.disabled ? "Fix conflicts before calculating" : "";
+    }
+}
+
+async function runRadarScan() {
+    if (!document.getElementById("conflict-radar")) return;
+    const payload = collectRadarPayload();
+    if (!payload.base_network) {
+        renderRadar({
+            status: "idle",
+            status_label: "STANDBY",
+            message: "{{ t.conflict_radar_idle }}",
+            conflicts: [],
+            warnings: [],
+            preview: [],
+            can_calculate: true,
+        });
+        return;
+    }
+
+    try {
+        const res = await fetch("/api/conflict-radar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (data.success) renderRadar(data);
+    } catch (e) {
+        document.getElementById("radar-message").textContent = "Radar scan failed.";
+    }
+}
+
+function scheduleRadarScan() {
+    clearTimeout(radarTimer);
+    radarTimer = setTimeout(runRadarScan, 450);
+}
+
+function bindRadarInputs() {
+    const base = document.getElementById("base-network");
+    const existing = document.getElementById("existing-subnets");
+    if (base) base.oninput = scheduleRadarScan;
+    if (existing) existing.oninput = scheduleRadarScan;
+    document.querySelectorAll(".dep-name-input, .dep-count-input").forEach(el => {
+        el.oninput = scheduleRadarScan;
+    });
+}
+
+document.getElementById("calc-form")?.addEventListener("submit", function(e) {
+    if (!radarCanCalculate) {
+        e.preventDefault();
+        alert("{{ t.conflict_radar_block }}");
+    }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    bindRadarInputs();
+    scheduleRadarScan();
+});
+
+const aiForm = document.getElementById("ai-design-form");
+const aiBtn = document.getElementById("ai-design-btn");
+const aiLoading = document.getElementById("ai-loading");
+const aiBtnText = document.getElementById("ai-btn-text");
+
+if (aiForm) {
+    aiForm.addEventListener("submit", function() {
+        if (aiBtn) aiBtn.disabled = true;
+        if (aiBtnText) aiBtnText.textContent = "{{ t.ai_designing }}";
+        if (aiLoading) aiLoading.classList.remove("hidden");
+    });
+}
+
+const EXAMPLES = [
+    "Main headquarters needs 400 hosts. We have 5 branch offices that each need around 65 devices. Add separate guest WiFi network for 200 users and a DMZ with 35 servers. Use a 10.x range and leave room for 25% future growth. Keep summarization clean for OSPF.",
+    "Design addressing for a small company on 10.0.0.0/16. IT department 80 hosts, Sales 120, Marketing 45, Finance 30, Engineering 95, and a small server farm for 55 devices.",
+    "University campus: Main building 800 hosts, 3 dormitories 220 each, library and labs 180 total, administration 95, CCTV and security systems 70, VoIP phones 300, and a guest network for 400 students and visitors. Use 172.16 range."
+];
+
+function useExample(idx) {
+    const ta = document.getElementById("ai-description");
+    if (ta && EXAMPLES[idx]) {
+        ta.value = EXAMPLES[idx];
+        ta.focus();
+
+    }
+}
+</script>
+
+{% endblock %}

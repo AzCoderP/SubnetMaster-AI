@@ -1,0 +1,217 @@
+<!-- ========== POLICY-AS-CODE ========== -->
+{% if policy_report %}
+<div class="card sm-policy-card" id="policy-report">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+        <h2 class="card-title" style="margin:0;">
+            <i class="fas fa-shield-halved"></i>
+            Policy-as-Code
+            <span class="sm-policy-badge sm-policy-{{ policy_report.status|lower }}">{{ policy_report.status }}</span>
+            <span class="sm-ledger-badge">{{ policy_report.score }}/100</span>
+        </h2>
+        <a href="/api/policy-report" class="sm-btn sm-btn-sm sm-btn-ghost" style="text-decoration:none;" target="_blank">
+            <i class="fas fa-code"></i> JSON
+        </a>
+    </div>
+    <p class="sm-ledger-intro">
+        Enterprise governance check against
+        <strong>{{ policy_report.profile.name }}</strong>.
+        FAIL {{ policy_report.counts.fail }} · WARN {{ policy_report.counts.warn }} · PASS {{ policy_report.counts.pass }}
+        {% if policy_report.status == 'FAIL' %}
+        <br><span class="sm-policy-block">Implementation blocked until FAIL items are fixed (see Change Ticket policy gate).</span>
+        {% endif %}
+    </p>
+    <div class="sm-ledger-list">
+        {% for f in policy_report.findings %}
+        <details class="sm-ledger-item sm-sev-{{ f.severity }}" {% if f.severity == 'fail' %}open{% endif %}>
+            <summary>
+                <span class="sm-ledger-id">{{ f.rule_id }}</span>
+                <span class="sm-sev-tag sm-sev-{{ f.severity }}">{{ f.severity }}</span>
+                <strong>{{ f.title }}</strong>
+                {% if f.subnet %}<code class="sm-ledger-cidr">{{ f.subnet }}</code>{% endif %}
+            </summary>
+            <div class="sm-ledger-body">
+                <p>{{ f.detail }}</p>
+                {% if f.remediation %}
+                <p><span class="sm-k">Fix</span> {{ f.remediation }}</p>
+                {% endif %}
+            </div>
+        </details>
+        {% endfor %}
+    </div>
+    <p class="sm-ledger-disclaimer">{{ policy_report.disclaimer }}</p>
+</div>
+{% endif %}
+
+<!-- ========== CHANGE TICKET ========== -->
+{% if change_ticket %}
+<div class="card sm-ticket-card" id="change-ticket">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+        <h2 class="card-title" style="margin:0;">
+            <i class="fas fa-ticket"></i>
+            Change Ticket
+            <code class="sm-ticket-id">{{ change_ticket.ticket_id }}</code>
+        </h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="/export/change-ticket.md" class="sm-btn sm-btn-sm sm-btn-primary" style="text-decoration:none;">
+                <i class="fas fa-download"></i> Download .md
+            </a>
+            <a href="/api/change-ticket" class="sm-btn sm-btn-sm sm-btn-ghost" style="text-decoration:none;" target="_blank">
+                <i class="fas fa-code"></i> JSON
+            </a>
+        </div>
+    </div>
+    <div class="sm-ticket-meta">
+        <span><strong>Risk</strong> {{ change_ticket.risk }}</span>
+        <span><strong>Priority</strong> {{ change_ticket.priority }}</span>
+        <span><strong>Type</strong> {{ change_ticket.type }}</span>
+        <span><strong>Status</strong> {{ change_ticket.status }}</span>
+        <span class="sm-policy-badge sm-policy-{{ change_ticket.policy_gate.status|lower }}">
+            Gate: {{ change_ticket.policy_gate.status }}
+        </span>
+    </div>
+    <p class="sm-ledger-intro">{{ change_ticket.policy_gate.note }}</p>
+
+    <h3 class="sm-ledger-h3">Scope — {{ change_ticket.scope.supernet }}</h3>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>CIDR</th>
+                    <th>Gateway</th>
+                    <th>Req / Usable</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in change_ticket.scope.affected_subnets %}
+                <tr>
+                    <td><strong>{{ a.department }}</strong></td>
+                    <td class="mono">{{ a.cidr }}</td>
+                    <td class="mono">{{ a.gateway }}</td>
+                    <td class="mono">{{ a.required }} / {{ a.usable }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="sm-ledger-h3">Implementation</h3>
+    <ol class="sm-ticket-steps">
+        {% for step in change_ticket.implementation_steps %}
+        <li>{{ step }}</li>
+        {% endfor %}
+    </ol>
+
+    <div class="sm-ticket-cols">
+        <div>
+            <h3 class="sm-ledger-h3">Test plan</h3>
+            <ol class="sm-ticket-steps">
+                {% for step in change_ticket.test_plan %}
+                <li>{{ step }}</li>
+                {% endfor %}
+            </ol>
+        </div>
+        <div>
+            <h3 class="sm-ledger-h3">Rollback</h3>
+            <ol class="sm-ticket-steps">
+                {% for step in change_ticket.rollback_plan %}
+                <li>{{ step }}</li>
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+
+    <h3 class="sm-ledger-h3">Approvers</h3>
+    <ul class="sm-ticket-approvers">
+        {% for a in change_ticket.approvers %}
+        <li><strong>{{ a.role }}</strong> — <em>{{ a.status }}</em></li>
+        {% endfor %}
+    </ul>
+    <p class="sm-ledger-disclaimer">{{ change_ticket.disclaimer }}</p>
+</div>
+{% endif %}
+
+<!-- ========== DECISION LEDGER (A+B) ========== -->
+{% if decision_ledger %}
+<div class="card sm-ledger-card" id="decision-ledger">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+        <h2 class="card-title" style="margin:0;">
+            <i class="fas fa-scale-balanced"></i>
+            Decision Ledger
+            <span class="sm-ledger-badge">{{ decision_ledger.source }}</span>
+        </h2>
+        <a href="/api/decision-ledger" class="sm-btn sm-btn-sm sm-btn-ghost" style="text-decoration:none;" target="_blank">
+            <i class="fas fa-code"></i> JSON API
+        </a>
+    </div>
+    <p class="sm-ledger-intro">
+        Audit trail: <strong>why</strong> each prefix, order, and zone choice was made.
+        Efficiency <strong>{{ decision_ledger.summary.overall_efficiency_pct }}%</strong>
+        · {{ decision_ledger.summary.subnet_count }} subnets
+        · {{ decision_ledger.summary.total_wasted_ips }} wasted IPs
+    </p>
+
+    <h3 class="sm-ledger-h3">Global decisions</h3>
+    <div class="sm-ledger-list">
+        {% for d in decision_ledger.global_decisions %}
+        <details class="sm-ledger-item" {% if loop.first %}open{% endif %}>
+            <summary>
+                <span class="sm-ledger-id">{{ d.id }}</span>
+                <strong>{{ d.title }}</strong>
+            </summary>
+            <div class="sm-ledger-body">
+                <p><span class="sm-k">Decision</span> {{ d.decision }}</p>
+                <p><span class="sm-k">Rationale</span> {{ d.rationale }}</p>
+                <p><span class="sm-k">Impact</span> {{ d.impact }}</p>
+            </div>
+        </details>
+        {% endfor %}
+    </div>
+
+    <h3 class="sm-ledger-h3">Per-subnet decisions</h3>
+    <div class="sm-ledger-list">
+        {% for e in decision_ledger.subnet_decisions %}
+        <details class="sm-ledger-item">
+            <summary>
+                <span class="sm-ledger-id">{{ e.id }}</span>
+                <strong>{{ e.department }}</strong>
+                <code class="sm-ledger-cidr">{{ e.cidr }}</code>
+            </summary>
+            <div class="sm-ledger-body">
+                <p><span class="sm-k">Why this prefix</span> {{ e.why_prefix }}</p>
+                <p><span class="sm-k">Placement</span> {{ e.why_placement }}</p>
+                {% if e.zone_guidance %}
+                <p><span class="sm-k">Zone</span> {{ e.zone_guidance }}</p>
+                {% endif %}
+                <p>
+                    <span class="sm-k">Demand</span>
+                    {{ e.required }} required / {{ e.usable }} usable
+                    (waste {{ e.wasted_ips }}, util {{ e.utilization_pct }}%)
+                    · GW <code>{{ e.gateway }}</code>
+                </p>
+                {% if e.risk_flags %}
+                <ul class="sm-ledger-risks">
+                    {% for rf in e.risk_flags %}
+                    <li>{{ rf }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+        </details>
+        {% endfor %}
+    </div>
+    <p class="sm-ledger-disclaimer">{{ decision_ledger.disclaimer }}</p>
+</div>
+{% endif %}
+<div class="card ping-section" id="ping-tester">
+    <h2 class="card-title"><i class="fas fa-satellite-dish"></i> LIVE PING TESTER</h2>
+    <p style="margin-bottom:10px; color:#64748b; font-size:0.92rem">
+        Test gateway reachability from your PC. Works when devices exist on your LAN (Packet Tracer VMs, real routers, etc.).
+    </p>
+    <div class="ping-controls">
+        <button class="btn-primary" id="ping-all-btn" onclick="pingAllGateways()">
+            <i class="fas fa-play"></i> Ping All Gateways
+        </button>
+    </div>
+    <div id="ping-results" class="ping-results"></div>
+</div>

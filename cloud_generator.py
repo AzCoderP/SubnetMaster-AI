@@ -5,6 +5,31 @@ Generates AWS (Terraform, CloudFormation), Azure (ARM), and GCP configurations.
 
 from datetime import datetime
 import ipaddress
+import re
+
+def _validated_cloud_plan(results, base_network, aws=False):
+    base = ipaddress.IPv4Network(base_network, strict=False)
+    if aws and not 16 <= base.prefixlen <= 28:
+        raise ValueError("AWS VPC prefix must be /16–/28.")
+    normalized, seen, labels = [], [], set()
+    for item in results:
+        net = ipaddress.IPv4Network(str(item['network_id']) + '/' + str(item['prefix']).lstrip('/'), strict=False)
+        if not net.subnet_of(base) or any(net.overlaps(other) for other in seen):
+            raise ValueError("Cloud subnets must be non-overlapping and inside the base network.")
+        if aws and not 16 <= net.prefixlen <= 28:
+            raise ValueError("AWS subnet prefix must be /16–/28; smaller LAN subnets cannot be exported directly.")
+        name = str(item['department'])
+        if not re.fullmatch(r'[A-Za-z][A-Za-z0-9 _-]{0,63}', name):
+            raise ValueError("Cloud export names must start with a letter and contain only letters, numbers, spaces, _ or -.")
+        label = name.replace(' ', '_').replace('-', '_').lower()
+        if label in labels:
+            raise ValueError("Cloud resource names must be unique after normalization.")
+        labels.add(label)
+        seen.append(net)
+        normalized.append({**item, 'network_id': str(net.network_address), 'prefix': '/' + str(net.prefixlen)})
+    return normalized, str(base)
+
+
 
 
 def generate_aws_terraform(results: list, base_network: str, region: str = "us-east-1") -> str:
@@ -12,6 +37,7 @@ def generate_aws_terraform(results: list, base_network: str, region: str = "us-e
     Generate AWS VPC infrastructure as Terraform code.
     Creates VPC, subnets, security groups, and route tables.
     """
+    results, base_network = _validated_cloud_plan(results, base_network, aws=True)
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
 
     # Parse base network for VPC CIDR
@@ -24,7 +50,7 @@ def generate_aws_terraform(results: list, base_network: str, region: str = "us-e
     # Calculate VPC larger CIDR (usually /16 or /24 depending on base)
     base_prefix = int(base_network.split('/')[1]) if '/' in base_network else 24
     vpc_prefix = min(16, base_prefix)
-    vpc_cidr = base_network.split('/')[0] + "/16" if base_prefix > 16 else base_network
+    vpc_cidr = str(ipaddress.IPv4Network(base_network, strict=False))
 
     lines = [
         "# ════════════════════════════════════════════════════════════════════",
@@ -74,7 +100,7 @@ def generate_aws_terraform(results: list, base_network: str, region: str = "us-e
     lines.append('// ════════════════════════════════════════════════════════════════════')
     lines.append('')
 
-    azs = ["us-east-1a", "us-east-1b", "us-east-1c", "us-east-1d"]
+    azs = [region + suffix for suffix in ("a", "b", "c")]
 
     for i, res in enumerate(results):
         dep_safe = res['department'].replace(" ", "_").replace("-", "_").lower()
@@ -119,8 +145,6 @@ def generate_aws_terraform(results: list, base_network: str, region: str = "us-e
         lines.append(f'resource "aws_vpc_security_group_ingress_rule" "{dep_safe}_internal" {{')
         lines.append(f'  security_group_id = aws_security_group.{dep_safe}.id')
         lines.append(f'  cidr_ipv4         = "{res["network_id"]}{res["prefix"]}"')
-        lines.append(f'  from_port         = 0')
-        lines.append(f'  to_port           = 0')
         lines.append(f'  ip_protocol       = "-1"')
         lines.append('}')
         lines.append('')
@@ -185,6 +209,7 @@ def generate_aws_cloudformation(results: list, base_network: str, region: str = 
     """
     Generate AWS VPC infrastructure as CloudFormation YAML.
     """
+    results, base_network = _validated_cloud_plan(results, base_network, aws=True)
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
 
     # Parse base network
@@ -227,7 +252,7 @@ def generate_aws_cloudformation(results: list, base_network: str, region: str = 
     ]
 
     # Subnets
-    azs = ["us-east-1a", "us-east-1b", "us-east-1c"]
+    azs = [region + suffix for suffix in ("a", "b", "c")]
 
     for i, res in enumerate(results):
         dep_safe = res['department'].replace(" ", "").replace("-", "")
@@ -281,6 +306,7 @@ def generate_azure_arm(results: list, base_network: str, location: str = "eastus
     """
     Generate Azure Virtual Network as ARM Template (JSON).
     """
+    results, base_network = _validated_cloud_plan(results, base_network, aws=False)
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
 
     # Build subnet array
@@ -360,6 +386,7 @@ def generate_gcp_compute(results: list, base_network: str, region: str = "us-eas
     """
     Generate GCP gcloud commands for VPC and subnet creation.
     """
+    results, base_network = _validated_cloud_plan(results, base_network, aws=False)
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
 
     lines = [

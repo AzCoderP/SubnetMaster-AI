@@ -53,13 +53,16 @@ Professional network addressing platform for engineers, students, and hiring dem
 ### 2. Setup
 
 ```powershell
-cd SubnetmasterAI
+git clone --recurse-submodules https://github.com/AzCoderP/SubnetMaster-AI.git
+cd SubnetMaster-AI
 python -m venv venv
 .\venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env
 # Edit .env — add GROQ_API_KEY and FLASK_SECRET_KEY
 ```
+
+For an existing checkout, run `git submodule update --init --recursive` to fetch Unpacket.
 
 Generate a Flask secret:
 
@@ -76,6 +79,67 @@ python app.py
 ```
 
 Open: **http://127.0.0.1:5000**
+
+### Workspace interface
+
+The responsive workspace uses a desktop sidebar and mobile bottom navigation.
+The default dashboard and new navigation use Azerbaijani, with English copy
+available through Settings.
+
+| Screen | URL |
+|--------|-----|
+| Dashboard | `/` |
+| Manual VLSM | `/planner` |
+| AI Designer | `/designer` |
+| Current results | `/result` |
+| Network diagram + PNG export | `/topology` |
+| Vendor configurations + copy / text download | `/configurations` |
+| Current-plan conflict check | `/radar` |
+| Reports and exports | `/reports` |
+| Saved local projects | `/projects` |
+| Display name, language and theme | `/settings` |
+
+The Academy at `/ccna` includes a responsive learning-path dashboard, real
+lesson progress, expandable curriculum modules, topic practice and existing
+exam/review actions. Continue learning opens the first unfinished lesson.
+The Pro button is a disabled future placeholder with no payment or feature flow.
+
+### Packet Tracer lab analyzer
+
+Open `/lab-check` (also available at `/teacher`) to upload a standard `.pkt`.
+Files are processed locally and are not saved or sent to AI services.
+
+- **Diagnostics:** a percentage over explicit static IPv4 checks; no score is
+  returned when there are no assessable facts. Unrecognized devices and review
+  items remain visible and do not silently count as passed.
+- **Reference:** upload a correct `.pkt` with matching device names. Compares
+  device presence, IPv4/masks, saved gateways, interface admin commands, dot1Q
+  VLANs and VLAN definitions. It does not compare every reference feature.
+- **Rubric:** upload JSON containing `{"rules": [...]}`. Supported rule types:
+  `device`, `interface_ipv4`, `endpoint_ipv4`, `vlans`, `config_contains`.
+  Each rule has positive `points`; the percentage is earned / possible × 100.
+  Download an editable example from `/labs/rubric-example.json`.
+
+The total upload limit is 8 MB; rubric JSON is limited to 64 KB. Corrupt files,
+unsupported encryption/layouts, and `.pka` / `.pkz` activity packages are rejected.
+This analyzer does not run Packet Tracer, ping tests, routing convergence,
+physical link checks, DHCP simulations or official Cisco activity grading.
+Existing scored challenges remain available at `/challenges`.
+
+To generate Packet Tracer files, provide your own `templates/packet_tracer/base_lab.pkt`.
+The test for this template is skipped when the file is absent.
+
+Save a calculated or demo plan from Results → Save project. Projects are stored
+in gitignored `data/projects/` and belong to the current browser session; this
+is a local library, not an account system. Keep a stable `FLASK_SECRET_KEY`
+in `.env` to retain access across server restarts. Existing Academy, SOC,
+IPAM, lab and career features remain accessible from the sidebar and search.
+
+Validate workspace routes and project save/open behavior:
+
+```powershell
+.\venv\Scripts\python.exe -m unittest discover -s tests -v
+```
 
 ### 4. Security preflight (before GitHub)
 

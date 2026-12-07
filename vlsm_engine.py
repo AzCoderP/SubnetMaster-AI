@@ -1,5 +1,6 @@
 import ipaddress
 import math
+from itertools import islice
 from typing import Optional, Tuple, List, Dict, Any
 
 # =============================================================================
@@ -110,60 +111,34 @@ def ipv6_usable_addresses(prefix_len: int) -> int:
 # =============================================================================
 
 def calculate_vlsm(base_network: str, departments: dict):
-    """Original IPv4 VLSM. Preserved for backward compatibility."""
     try:
         network = ipaddress.IPv4Network(base_network, strict=False)
-    except ValueError as e:
-        return None, f"Keçərsiz şəbəkə ünvanı: {e}"
-
-    sorted_deps = sorted(departments.items(), key=lambda x: x[1], reverse=True)
-    pool = [network]
-    results = []
-
-    for dep_name, host_count in sorted_deps:
-        if host_count < 1:
-            return None, f"'{dep_name}' üçün host sayı ən azı 1 olmalıdır."
-
-        needed = host_count + 2
-        host_bits = math.ceil(math.log2(needed))
-        new_prefix = 32 - host_bits
-
-        if new_prefix < 1 or new_prefix > 30:
-            return None, f"'{dep_name}' üçün prefiks (/{new_prefix}) etibarsızdır."
-
-        if not pool:
-            return None, "Şəbəkədə kifayət qədər IP qalmadı!"
-
-        current_block = pool.pop(0)
-
-        try:
-            subnets = list(current_block.subnets(new_prefix=new_prefix))
-        except ValueError as e:
-            return None, f"'{dep_name}' üçün subnet yaradıla bilmədi: {e}"
-
-        allocated = subnets[0]
-        pool = subnets[1:] + pool
-        usable = allocated.num_addresses - 2
-
-        results.append({
-            "department": dep_name,
-            "required": host_count,
-            "usable": usable,
-            "network_id": str(allocated.network_address),
-            "prefix": new_prefix,
-            "prefix_str": f"/{new_prefix}",
-            "subnet_mask": str(allocated.netmask),
-            "wildcard": str(allocated.hostmask),
-            "gateway": str(allocated.network_address + 1),
-            "first_host": str(allocated.network_address + 2),
-            "last_host": str(allocated.broadcast_address - 1),
-            "broadcast": str(allocated.broadcast_address),
-            "total_ips": allocated.num_addresses,
-            "wasted_ips": usable - host_count,
-            "version": 4,
-        })
-
-    return results, None
+        if not departments or len(departments) > 512:
+            return None, "Provide 1–512 departments."
+        if any(not isinstance(v, int) or isinstance(v, bool) or v < 1 for v in departments.values()):
+            return None, "Host counts must be positive integers."
+        cursor, results = int(network.network_address), []
+        for name, count in sorted(departments.items(), key=lambda item: item[1], reverse=True):
+            bits = (count + 1).bit_length()
+            prefix = 32 - bits
+            if not 1 <= prefix <= 30:
+                return None, "Requested subnet is too large."
+            size = 1 << bits
+            start = ((cursor + size - 1) // size) * size
+            if start + size - 1 > int(network.broadcast_address):
+                return None, "Insufficient address space."
+            allocated = ipaddress.IPv4Network((start, prefix))
+            cursor = start + size
+            usable = size - 2
+            results.append({"department": name, "required": count, "usable": usable,
+                "network_id": str(allocated.network_address), "prefix": prefix, "prefix_str": f"/{prefix}",
+                "subnet_mask": str(allocated.netmask), "wildcard": str(allocated.hostmask),
+                "gateway": str(allocated.network_address + 1), "first_host": str(allocated.network_address + 1),
+                "last_host": str(allocated.broadcast_address - 1), "broadcast": str(allocated.broadcast_address),
+                "total_ips": size, "wasted_ips": usable - count, "version": 4})
+        return results, None
+    except (ValueError, TypeError) as exc:
+        return None, str(exc)
 
 
 def get_network_summary(base_network: str, results: list):
@@ -190,92 +165,34 @@ def get_network_summary(base_network: str, results: list):
 # IPv6 SUPPORT (NEW PROFESSIONAL IMPLEMENTATION)
 # =============================================================================
 
-def calculate_vlsm_ipv6(base_network: str, departments: dict) -> Tuple[Optional[List[Dict]], Optional[str]]:
-    """
-    Robust professional IPv6 hierarchical prefix allocation.
-    
-    departments: {"DeptName": N}  → N = how many sub-prefixes (or /64 blocks) you need.
-    We allocate the smallest power-of-two prefix large enough.
-    """
+def calculate_vlsm_ipv6(base_network: str, departments: dict):
+    """Each size is the number of /64 networks required, rounded up to a power of two."""
     try:
         base = ipaddress.IPv6Network(base_network, strict=False)
-    except ValueError as e:
-        return None, f"Keçərsiz IPv6 şəbəkəsi: {e}"
-
-    sorted_deps = sorted(departments.items(), key=lambda x: x[1], reverse=True)
-    pool: List[ipaddress.IPv6Network] = [base]
-    results: List[Dict[str, Any]] = []
-
-    for dep_name, size in sorted_deps:
-        if size < 1:
-            return None, f"'{dep_name}' üçün ölçü ən azı 1 olmalıdır."
-
-        if not pool:
-            return None, f"'{dep_name}' üçün kifayət qədər IPv6 prefiksi qalmadı!"
-
-        current_block = pool.pop(0)
-        current_plen = current_block.prefixlen
-
-        # How many child prefixes do we need from THIS block?
-        needed = max(1, size)
-        bits = math.ceil(math.log2(needed)) if needed > 1 else 0
-        target_plen = current_plen + bits
-
-        # Safety caps
-        if target_plen > 126:
-            target_plen = 126
-        if target_plen <= current_plen:
-            target_plen = current_plen + 1   # always carve at least one level
-
-        try:
-            child_subnets = list(current_block.subnets(new_prefix=target_plen))
-        except ValueError as e:
-            return None, f"'{dep_name}' üçün IPv6 prefiksi yaradıla bilmədi: {e}"
-
-        if not child_subnets:
-            return None, f"'{dep_name}' üçün kifayət qədər yer yoxdur (/{target_plen})."
-
-        allocated = child_subnets[0]
-        remaining = child_subnets[1:]
-
-        # Put remaining pieces back into pool (largest first for better packing)
-        pool = sorted(remaining + pool, key=lambda n: n.prefixlen)
-
-        total_addrs = allocated.num_addresses
-
-        # Proper gateway: PREFIX::1  (standard recommendation)
-        try:
-            gw = str(allocated.network_address + 1)
-        except Exception:
-            gw = str(allocated.network_address) + "1"
-
-        results.append({
-            "department": dep_name,
-            "required": size,
-            "usable": total_addrs,
-            "network_id": str(allocated.network_address),
-            "prefix": target_plen,
-            "prefix_str": f"/{target_plen}",
-            "subnet_mask": f"/{target_plen}",
-            "wildcard": "N/A",
-            "gateway": gw,
-            "first_host": str(allocated.network_address + 1) if allocated.prefixlen < 127 else str(allocated.network_address),
-            "last_host": "Many (2^(128-prefixlen)-1)",
-            "broadcast": "N/A (IPv6 uses multicast)",
-            "total_ips": total_addrs,
-            "wasted_ips": 0,
-            "version": 6,
-            "note": "IPv6: /64 standard for LANs (SLAAC). /127 for P2P links (RFC 6164).",
-            "ip_explanation": {
-                "network_id": "IPv6 network prefix (no broadcast).",
-                "gateway": "Recommended first usable ::1 or network+1 for the router.",
-                "first_host": "First address after network ID.",
-                "last_host": "Huge space — not practically enumerated.",
-                "broadcast": "IPv6 has no broadcast; uses solicited-node multicast.",
-            }
-        })
-
-    return results, None
+        if not departments or len(departments) > 512 or base.prefixlen > 64:
+            return None, "Use a base prefix no longer than /64 and 1–512 departments."
+        if any(not isinstance(v, int) or isinstance(v, bool) or v < 1 for v in departments.values()):
+            return None, "IPv6 /64 counts must be positive integers."
+        cursor, results = int(base.network_address), []
+        for name, count in sorted(departments.items(), key=lambda item: item[1], reverse=True):
+            prefix = 64 - (count - 1).bit_length()
+            if prefix < base.prefixlen:
+                return None, "Insufficient IPv6 prefix space."
+            size = 1 << (128 - prefix)
+            start = ((cursor + size - 1) // size) * size
+            if start + size - 1 > int(base.broadcast_address):
+                return None, "Insufficient IPv6 prefix space."
+            net = ipaddress.IPv6Network((start, prefix))
+            cursor = start + size
+            results.append({"department": name, "required": count, "usable": 1 << (64-prefix),
+                "network_id": str(net.network_address), "prefix": prefix, "prefix_str": f"/{prefix}",
+                "subnet_mask": f"/{prefix}", "wildcard": "N/A", "gateway": str(net.network_address+1),
+                "first_host": str(net.network_address+1), "last_host": str(net.broadcast_address), "broadcast": "N/A",
+                "total_ips": size, "wasted_ips": 0, "version": 6,
+                "note": "Required and usable are counts of /64 prefixes, not individual hosts."})
+        return results, None
+    except (ValueError, TypeError) as exc:
+        return None, str(exc)
 
 
 def get_ipv6_network_summary(base_network: str, results: list) -> Dict[str, Any]:
@@ -302,6 +219,8 @@ def calculate_ipv6_subnets(base: str, new_prefix: int) -> List[str]:
     """Simple helper: given a base IPv6 prefix, return list of sub-prefixes."""
     try:
         net = ipaddress.IPv6Network(base, strict=False)
+        if new_prefix < net.prefixlen or new_prefix > 128 or 2 ** (new_prefix-net.prefixlen) > 4096:
+            return ["Error: request at most 4096 subnets."]
         return [str(s) for s in net.subnets(new_prefix=new_prefix)]
     except Exception as e:
         return [f"Error: {e}"]
@@ -352,7 +271,10 @@ def plan_ipv6_prefixes(base_prefix: str, subnet_prefix: int, count: int = None) 
         return [], f"Target subnet prefix /{subnet_prefix} must be larger than base /{base.prefixlen} and <= 128"
 
     try:
-        subnets = list(base.subnets(new_prefix=subnet_prefix))
+        limit = 256 if count in (None, 0) else count
+        if not isinstance(limit, int) or not 1 <= limit <= 4096:
+            return [], "Request 1–4096 subnets."
+        subnets = list(islice(base.subnets(new_prefix=subnet_prefix), limit))
     except Exception as e:
         return [], f"Cannot subnet: {e}"
 

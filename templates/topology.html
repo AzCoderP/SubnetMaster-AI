@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 
 {% block content %}
+<div class="page-heading"><div><p class="page-breadcrumb">{{ ui.tools }} / {{ ui.topology }}</p><h1>{{ ui.topology }}</h1><p>{{ ui.base }}: <span class="mono">{{ base_network }}</span></p></div><button class="btn-secondary" id="export-topology-png"><i class="fas fa-download"></i>PNG</button></div>
+<div class="workspace-tabs"><a href="/result">{{ ui.overview }}</a><a href="/topology" class="active">{{ ui.topology }}</a><a href="/configurations">{{ ui.config }}</a><a href="/reports">{{ ui.reports }}</a></div>
 <div class="topology-container">
     <div class="topology-workspace">
         <div class="canvas-wrapper">

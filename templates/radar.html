@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-heading"><div><p class="page-breadcrumb">{{ ui.tools }} / {{ ui.radar }}</p><h1>{{ ui.radar }}</h1><p>{{ ui.radar_intro }}</p></div></div>
+{% if not has_results %}{% include '_no_plan.html' %}{% else %}
+<div class="radar-layout"><section class="panel"><form id="standalone-radar-form"><label for="standalone-existing">{{ t.existing_subnets_label }}</label><textarea id="standalone-existing" rows="8" placeholder="192.168.10.0/24 — Ofis&#10;172.16.0.0/16 — Data center"></textarea><small>{{ t.existing_subnets_hint }}</small><label for="radar-plan" class="radar-plan-label">{{ ui.current }}</label><select id="radar-plan"><option>{{ session.get('base_network') }} · {{ session.get('results')|length }} {{ ui.subnets|lower }}</option></select><button id="standalone-radar-submit" class="btn-primary"><i class="fas fa-satellite-dish"></i>{{ ui.checks }}</button></form><a href="/planner" class="text-link">{{ ui.start }} <i class="fas fa-arrow-right"></i></a></section>
+<div><section class="panel standalone-radar-status" id="standalone-radar-status" aria-live="polite"><span class="empty-icon"><i class="fas fa-satellite-dish"></i></span><div><h2 id="standalone-radar-title">{{ ui.radar }}</h2><p id="standalone-radar-message">{{ 'Mövcud subnetləri daxil et və yoxlamanı başlat.' if session.get('lang', 'az') != 'en' else 'Enter existing subnets and start the check.' }}</p></div></section><section class="panel"><div class="panel-heading"><h2>{{ ui.checks }}</h2></div><ul class="standalone-findings" id="standalone-findings"></ul><div id="standalone-preview"></div></section></div></div>
+<script>
+const radarCurrent = {{ {'base_network': session.get('base_network'), 'departments': session.get('results', [])}|tojson }};
+document.getElementById('standalone-radar-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = document.getElementById('standalone-radar-submit');button.disabled = true;
+    const title = document.getElementById('standalone-radar-title');const message = document.getElementById('standalone-radar-message');
+    try {
+        const response = await fetch('/api/conflict-radar', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({use_current_plan:true,base_network:radarCurrent.base_network,departments:radarCurrent.departments.map(row=>({name:row.department,count:row.required})),existing_subnets:document.getElementById('standalone-existing').value})});
+        const data = await response.json();if(!response.ok || !data.success)throw Error(data.error || 'Check failed');
+        const az = document.documentElement.lang !== 'en';
+        title.textContent = data.status === 'clear' ? (az ? 'Konflikt tapılmadı' : 'No conflicts found') : data.status === 'critical' ? (az ? 'Konflikt aşkarlandı' : 'Conflict detected') : (az ? 'Xəbərdarlıqları nəzərdən keçir' : 'Review warnings');
+        message.textContent = data.message;
+        document.getElementById('standalone-radar-status').className='panel standalone-radar-status status-'+data.status;
+        const list = document.getElementById('standalone-findings');list.replaceChildren();
+        [...(data.conflicts || []).map(item=>item.message),...(data.warnings || [])].forEach(text=>{const li=document.createElement('li');li.textContent=text;list.append(li);});
+        const preview=document.getElementById('standalone-preview');preview.replaceChildren();
+        (data.preview || []).forEach(row=>{const item=document.createElement('div');item.className='radar-preview-row';const name=document.createElement('span');name.textContent=row.department;const cidr=document.createElement('code');cidr.textContent=row.cidr;item.append(name,cidr);preview.append(item);});
+    } catch(error) {title.textContent='{{ ui.checks }}';message.textContent=error.message;}
+    finally {button.disabled=false;}
+});
+</script>{% endif %}{% endblock %}

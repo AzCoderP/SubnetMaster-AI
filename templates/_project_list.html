@@ -1,0 +1,5 @@
+{% if projects %}
+<div class="table-wrap"><table class="project-table"><thead><tr><th>{{ ui.name }}</th><th>{{ ui.base }}</th><th>{{ ui.subnets }}</th><th>{{ ui.date }}</th><th>History</th><th></th></tr></thead><tbody>{% for project in projects %}<tr><td><span class="project-folder"><i class="fas fa-folder"></i></span><strong>{{ project.name }}</strong></td><td class="mono">{{ project.base_network }}</td><td>{{ project.results|length }}</td><td>{{ project.created_at }}</td><td><a class="text-link" href="/projects/{{ project.id }}/history">v{{ project.revision or 1 }} · History</a></td><td><form method="post" action="/projects/{{ project.id }}/open"><button class="icon-button" aria-label="{{ ui.open }} {{ project.name }}"><i class="fas fa-arrow-right"></i></button></form></td></tr>{% endfor %}</tbody></table></div>
+{% else %}
+<div class="empty-projects"><span class="empty-icon"><i class="fas fa-folder-plus"></i></span><h3>{{ ui.empty }}</h3><p>{{ ui.empty_desc }}</p><a href="/planner" class="text-link">{{ ui.start }} <i class="fas fa-arrow-right"></i></a></div>
+{% endif %}

@@ -21,6 +21,10 @@ IPAM_FILE = Path(__file__).resolve().parent / "data" / "ipam.json"
 
 
 def _load_ipam() -> list[dict]:
+    from flask import has_request_context
+    if has_request_context():
+        from portal_store import get_document
+        return get_document('ipam', 'registry') or []
     if not IPAM_FILE.exists():
         return []
     try:
@@ -31,6 +35,11 @@ def _load_ipam() -> list[dict]:
 
 
 def _save_ipam(entries: list[dict]) -> None:
+    from flask import has_request_context
+    if has_request_context():
+        from portal_store import put_document
+        put_document('ipam', 'registry', entries)
+        return
     IPAM_FILE.parent.mkdir(parents=True, exist_ok=True)
     with open(IPAM_FILE, "w", encoding="utf-8") as f:
         json.dump(entries, f, indent=2, ensure_ascii=False)

@@ -1,170 +1,23 @@
 {% extends "base.html" %}
-{% block title %}{{ t.ccna_title or 'CCNA Exam Prep' }} — SubnetMaster AI{% endblock %}
+{% block title %}CCNA 200-301 Academy — SubnetMaster AI{% endblock %}
 {% block content %}
-
-<div class="hero-banner ccna-hero">
-    <div class="hero-content">
-        <span class="hero-badge"><i class="fas fa-graduation-cap"></i> Cisco {{ stats.exam_code }} Academy</span>
-        <h1>{{ t.ccna_academy_title or 'CCNA 200-301 — Learn, Practice, Pass' }}</h1>
-        <p>{{ t.ccna_academy_subtitle or 'Step-by-step lessons · 300+ questions from your PDF · Adaptive AI tutor · Packet Tracer labs' }}</p>
-        <div class="hero-stats">
-            <div class="hero-stat"><span class="hero-stat-value">{{ stats.full_bank_count or 300 }}</span><span class="hero-stat-label">{{ t.ccna_questions or 'Questions' }}</span></div>
-            <div class="hero-stat"><span class="hero-stat-value">4</span><span class="hero-stat-label">{{ t.ccna_modules or 'Modules' }}</span></div>
-            <div class="hero-stat"><span class="hero-stat-value">{{ lab_count }}</span><span class="hero-stat-label">{{ t.ccna_labs or 'Labs' }}</span></div>
-            <div class="hero-stat"><span class="hero-stat-value">{{ best_score }}%</span><span class="hero-stat-label">{{ t.ccna_best or 'Best' }}</span></div>
-        </div>
-    </div>
+{% set az = session.get('lang', 'az') != 'en' %}
+{% macro say(a, e) %}{{ a if az else e }}{% endmacro %}
+<div class="academy-page">
+<section class="academy-hero"><img src="{{ url_for('static', filename='academy-rack.svg') }}" class="academy-hero-art" alt="{{ say('Şəbəkə laboratoriyasında switch və router avadanlıqları', 'Switch and router equipment in a network lab') }}"><div class="academy-hero-copy"><a href="/ccna/learn" class="academy-breadcrumb"><i class="fas fa-chevron-left"></i> CCNA Academy</a><div class="academy-title-line"><h1>CCNA <span>200-301</span> {{ say('Akademiyası', 'Academy') }}</h1><button type="button" class="academy-pro-mobile" data-pro-placeholder disabled title="{{ say('Gələcəkdə', 'Coming soon') }}"><i class="fas fa-crown"></i> Pro</button></div><h2>{{ say('Öyrən. Məşq et. Praktikada tətbiq et.', 'Learn. Practice. Use in real life.') }}</h2><p>{{ say('Addım-addım dərslər, testlər, AI köməkçi və Packet Tracer laboratoriyaları. Şəbəkəni anlamaq və bacarığını inkişaf etdirmək üçün bir iş sahəsi.', 'Step-by-step lessons, practice questions, AI tutor and Packet Tracer labs. Build understanding and practical network skills in one workspace.') }}</p><div class="academy-hero-actions"><a href="{{ academy.resume_url }}" class="btn-primary"><i class="fas fa-circle-play"></i>{{ say('Öyrənməyə davam et', 'Continue learning') }}<i class="fas fa-arrow-right"></i></a><a href="#academy-study-plan" class="btn-secondary"><i class="far fa-calendar-check"></i>{{ say('Təhsil planım', 'View study plan') }}</a></div></div></section>
+<section class="academy-stat-row" aria-label="{{ say('Akademiya göstəriciləri', 'Academy statistics') }}">
+{% for icon,color,value,label in [('book-open','blue',stats.total_questions,say('Sual','Questions')),('book','green',academy.modules|length,say('Modul','Modules')),('flask','violet',lab_count,say('Laboratoriya','Labs')),('trophy','amber',(best_score|string)~'%',say('Ən yaxşı nəticə','Best score'))] %}<div class="academy-stat"><span class="tool-icon {{ color }}"><i class="fas fa-{{ icon }}"></i></span><div><strong>{{ value }}</strong><span>{{ label }}</span></div></div>{% endfor %}
+<section class="academy-progress-card" id="academy-progress"><div class="academy-progress-heading"><h2>{{ say('Təhsil irəliləyişi', 'Your progress') }}</h2><strong>{{ academy.percent }}%</strong></div><progress max="100" value="{{ academy.percent }}" aria-label="{{ say('Tamamlanmış dərslər', 'Completed lessons') }}">{{ academy.percent }}%</progress><div class="academy-progress-footer"><span>{{ academy.done }} / {{ academy.total }} {{ say('dərs tamamlanıb', 'lessons completed') }}</span><a href="#academy-modules">{{ say('Ətraflı', 'View details') }}<i class="fas fa-arrow-right"></i></a></div></section>
+</section>
+<section class="academy-path-panel"><div class="academy-section-heading"><div><h2>{{ say('Öyrənmə yolunu seç', 'Choose your learning path') }}</h2><p>{{ say('Məqsədinə və vaxtına uyğun bir yoldan başla.', 'Choose a path based on your goal and available time.') }}</p></div><a href="{{ academy.begin_url }}" class="btn-secondary"><i class="fas fa-play"></i>{{ say('Əvvəldən başla', 'Start from beginning') }}</a></div>
+<div class="academy-path-grid"><a href="/ccna/learn" class="academy-path-card path-blue"><span class="path-icon"><i class="fas fa-book-open"></i></span><h3>{{ say('Addım-addım öyrən', 'Step-by-step learn') }}</h3><p>{{ say('İzahlar, əsas məqamlar və praktik nümunələrlə dərslər.', 'Structured lessons with theory and practical examples.') }}</p><span class="path-arrow"><i class="fas fa-arrow-right"></i></span></a><a href="/ccna/adaptive" class="academy-path-card path-green"><span class="path-icon"><i class="fas fa-brain"></i></span><h3>{{ say('Adaptiv rejim', 'Adaptive mode') }}</h3><p>{{ say('Cavablarına uyğun çətinlik. Zəif mövzulara qayıt.', 'Difficulty adapts to your answers. Focus on weak topics.') }}</p><span class="path-arrow"><i class="fas fa-arrow-right"></i></span></a><a href="/ccna/labs" class="academy-path-card path-violet"><span class="path-icon"><i class="fas fa-flask"></i></span><h3>Packet Tracer Labs</h3><p>{{ lab_count }} {{ say('laboratoriya. Şəbəkəni praktikada qur və yoxla.', 'labs. Build and verify networks in practice.') }}</p><span class="path-arrow"><i class="fas fa-arrow-right"></i></span></a><form method="post" action="/ccna/start"><input type="hidden" name="mode" value="exam"><button type="submit" class="academy-path-card path-amber"><span class="path-icon"><i class="fas fa-file-lines"></i></span><h3>{{ say('İmtahan rejimi', 'Exam mode') }}</h3><p>{{ say('20 sual, 45 dəqiqə. Vaxtla işləməyi məşq et.', '20 questions, 45 minutes. Practice with a timed test.') }}</p><span class="path-arrow"><i class="fas fa-arrow-right"></i></span></button></form></div></section>
+<div class="academy-content-grid"><div class="academy-main-column"><section id="academy-modules" class="academy-module-section"><div class="academy-section-heading"><div><h2>{{ say('Bütün modullar', 'All modules') }} <span>({{ academy.modules|length }})</span></h2><p>{{ say('Hər modulu tamamlayaraq biliklərini möhkəmləndir.', 'Complete each module to strengthen your understanding.') }}</p></div><button type="button" id="academy-expand-all" class="academy-text-button" aria-controls="academy-module-list" data-expand-label="{{ say('Hamısını aç', 'Expand all') }}" data-collapse-label="{{ say('Hamısını bağla', 'Collapse all') }}"><span>{{ say('Hamısını aç', 'Expand all') }}</span><i class="fas fa-chevron-down"></i></button></div><div id="academy-module-list">
+{% for mod in academy.modules %}<details class="academy-module"><summary><span class="module-order">{{ loop.index }}</span><strong>{{ mod.title_az if az else mod.title }}</strong><div class="module-meta"><span><i class="far fa-file-lines"></i>{{ mod.lesson_count }} {{ say('dərs', 'lessons') }}</span><span><i class="far fa-comment"></i>{{ mod.question_count }} {{ say('sual', 'questions') }}</span><span><i class="fas fa-flask"></i>{{ mod.lab_count }} {{ say('lab', 'labs') }}</span></div><div class="module-progress"><progress max="100" value="{{ mod.percent }}" aria-label="{{ mod.title }}">{{ mod.percent }}%</progress><span>{{ mod.percent }}%</span></div><i class="fas fa-chevron-down module-chevron"></i></summary><div class="module-lessons"><p>{{ mod.description }}</p>{% for step in mod.steps %}<a href="/ccna/learn/{{ mod.id }}#step-{{ step.id }}"><span class="lesson-status {{ 'complete' if step.id in mod.completed_ids }}"><i class="fas fa-{{ 'check' if step.id in mod.completed_ids else 'play' }}"></i></span><span>{{ step.title }}</span><i class="fas fa-arrow-up-right-from-square"></i></a>{% endfor %}<div class="module-lesson-actions"><a href="/ccna/learn/{{ mod.id }}" class="text-link">{{ say('Modulu aç', 'Open module') }}<i class="fas fa-arrow-right"></i></a><a href="/ccna/labs" class="text-link">{{ ui.labs }}</a></div></div></details>{% endfor %}
+</div></section>
+<section class="panel academy-study-plan" id="academy-study-plan"><div class="academy-section-heading"><div><h2><i class="far fa-calendar-check"></i>{{ say('Təhsil planım', 'My study plan') }}</h2><p>{{ say('Nəticələrinə əsasən növbəti addımını seç.', 'Choose your next step based on your results.') }}</p></div></div>{% if analytics.total_attempts %}<ul>{% for rec in study_plan.recommendations %}<li>{{ rec }}</li>{% endfor %}</ul><p>{{ study_plan.next_action }}</p>{% else %}<div class="academy-plan-empty"><span class="tool-icon blue"><i class="fas fa-route"></i></span><div><h3>{{ say('İlk dərsdən başla', 'Start with your first lesson') }}</h3><p>{{ say('Şəbəkə əsaslarını öyrən, sonra praktika testini tamamla. Fərdi tövsiyələr nəticələrindən yaranacaq.', 'Learn the fundamentals, then complete a practice quiz. Your results will inform personalized recommendations.') }}</p></div></div>{% endif %}<div class="academy-plan-actions"><a href="{{ academy.resume_url }}" class="btn-secondary">{{ say('Dərsə keç', 'Open lesson') }}</a><form method="post" action="/ccna/start"><input name="mode" type="hidden" value="practice"><button class="btn-primary">{{ say('Praktika testinə başla', 'Start practice quiz') }}</button></form></div></section>
+{% if domain_mastery %}<section class="panel academy-mastery"><h2>{{ say('Mövzuları mənimsəmə', 'Domain mastery') }}</h2>{% for m in domain_mastery %}<div class="academy-mastery-row"><span>{{ m.label }}</span><progress max="100" value="{{ m.mastery_pct }}">{{ m.mastery_pct }}%</progress><strong>{{ m.mastery_pct }}%</strong></div>{% endfor %}</section>{% endif %}
+{% if history %}<section class="panel academy-history"><div class="panel-heading"><h2>{{ say('Son cəhdlər', 'Recent attempts') }}</h2><a href="/ccna/leaderboard" class="text-link">{{ say('Bütün nəticələr', 'All results') }}</a></div>{% for h in history[:5] %}<div class="academy-attempt"><span class="academy-grade">{{ h.grade }}</span><strong>{{ h.correct }}/{{ h.total }}</strong><span>{{ h.score_pct }}%</span><span>{{ h.elapsed_display or '—' }}</span><span>{{ h.mode }}</span></div>{% endfor %}<p>{{ academy.answered_count }} / {{ stats.total_questions }} {{ say('fərqli sual cavablandırılıb (saxlanmış son cəhdlərdə).', 'unique questions answered in saved recent attempts.') }}</p></section>{% endif %}
+</div><aside class="academy-side-column"><section class="panel academy-quick-actions" id="academy-quick-actions"><h2>{{ say('Sürətli keçidlər', 'Quick actions') }}</h2><p>{{ say('Lazım olan məşqə birbaşa keç.', 'Jump to the practice you need.') }}</p><form method="post" action="/ccna/start"><input type="hidden" name="mode" value="practice"><button><i class="fas fa-shuffle"></i>{{ say('Qarışıq suallarla məşq et', 'Practice random questions') }}</button></form><form method="post" action="/ccna/start"><input type="hidden" name="mode" value="review"><button{% if mistake_count == 0 %} disabled title="{{ say('Əvvəl test suallarını cavablandır', 'Answer quiz questions first') }}"{% endif %}><i class="fas fa-rotate-right"></i>{{ say('Səhvlərimi təkrarla', 'Review my mistakes') }} ({{ mistake_count }})</button></form><form method="post" action="/ccna/start"><input type="hidden" name="mode" value="exam"><button><i class="fas fa-file-lines"></i>{{ say('İmtahan məşqi', 'Timed exam practice') }} (20)</button></form><a href="/ccna/labs"><i class="fas fa-laptop-code"></i>{{ say('Packet Tracer laboratoriyası', 'Open Packet Tracer lab') }}</a><a href="/lab-check"><i class="fas fa-file-circle-check"></i>{{ ui.lab_check }}</a><a href="/notes"><i class="far fa-note-sticky"></i>{{ ui.notes }}</a><a href="/ccna/leaderboard"><i class="fas fa-chart-line"></i>{{ say('Nəticələrim', 'My results') }}</a></section>
+<section class="panel academy-topic-panel"><h2>{{ say('Mövzu bölgüsü', 'Topic breakdown') }}</h2><div class="academy-topic-chart"><div class="academy-donut" role="img" aria-label="{{ stats.total_questions }} {{ say('sualın mövzular üzrə bölgüsü', 'questions by topic') }}" style="background:conic-gradient({% for topic in academy.topics %}{{ topic.color }} {{ topic.start }}% {{ topic.end }}%{{ ', ' if not loop.last }}{% endfor %})"><div><strong>{{ stats.total_questions }}</strong><span>{{ say('Sual', 'Questions') }}</span></div></div><div class="academy-topic-legend">{% for topic in academy.topics %}<form method="post" action="/ccna/start"><input type="hidden" name="mode" value="topic"><input type="hidden" name="topic" value="{{ topic.id }}"><button type="submit" title="{{ say('Bu mövzuda məşq et', 'Practice this topic') }}"><span class="topic-dot" style="background:{{ topic.color }}"></span><span>{{ topic.label_az if az else topic.label }}</span><b>{{ topic.count }}</b></button></form>{% endfor %}</div></div><p class="academy-topic-hint">{{ say('Mövzuya toxunaraq uyğun testə başla.', 'Select a topic to start a focused quiz.') }}</p></section><section class="academy-adaptive-note"><i class="fas fa-brain"></i><div><h3>{{ say('Adaptiv sual bankı', 'Adaptive question bank') }}</h3><p>{{ stats.full_bank_count }} {{ say('sual • Cavablarına uyğun çətinlik', 'questions • Difficulty adapts to your answers') }}</p></div><a href="/ccna/adaptive" aria-label="{{ say('Adaptiv rejimə keç', 'Open adaptive mode') }}"><i class="fas fa-arrow-right"></i></a></section></aside></div>
 </div>
-
-<!-- Academy hub: 4 pillars -->
-<div class="academy-hub">
-    <a href="/ccna/learn" class="academy-hub-card learn">
-        <i class="fas fa-road"></i>
-        <h2>{{ t.ccna_learn_title or 'Step-by-Step Learn' }}</h2>
-        <p>{{ t.ccna_learn_hub or 'Networking → Subnetting → Routing → VLANs' }}</p>
-        <span class="hub-progress">{{ curriculum_progress.percent }}% {{ t.ccna_complete or 'complete' }}</span>
-    </a>
-    <a href="/ccna/adaptive" class="academy-hub-card adaptive featured">
-        <span class="nav-badge-new">AI</span>
-        <i class="fas fa-brain"></i>
-        <h2>{{ t.ccna_adaptive or 'Adaptive Mode' }}</h2>
-        <p>{{ t.ccna_adaptive_hub or 'Correct → harder. Wrong → re-teach + easier.' }}</p>
-        <span class="hub-progress">{{ t.ccna_level or 'Level' }} {{ adaptive_stats.level }} · {{ adaptive_stats.accuracy }}% acc</span>
-    </a>
-    <a href="/ccna/labs" class="academy-hub-card labs">
-        <i class="fas fa-flask"></i>
-        <h2>{{ t.ccna_labs or 'PT Labs' }}</h2>
-        <p>{{ t.ccna_labs_hub or 'itexamanswers + your PDFs + challenges' }}</p>
-        <span class="hub-progress">{{ lab_count }} {{ t.ccna_labs_ready or 'labs ready' }}</span>
-    </a>
-    <a href="#quiz-modes" class="academy-hub-card exam">
-        <i class="fas fa-file-circle-check"></i>
-        <h2>{{ t.ccna_exam_modes or 'Exam Modes' }}</h2>
-        <p>{{ t.ccna_exam_hub or 'Practice · Exam · By topic' }}</p>
-        <span class="hub-progress">165+ {{ t.ccna_curated or 'curated MCQs' }}</span>
-    </a>
-</div>
-
-<div id="quiz-modes" class="ccna-modes-grid">
-    <div class="card ccna-mode-card featured">
-        <div class="ccna-mode-icon exam"><i class="fas fa-brain"></i></div>
-        <h2>{{ t.ccna_adaptive or 'Adaptive Mode' }}</h2>
-        <p>{{ t.ccna_adaptive_desc or 'Never repeats same concept. AI explains Concept + Logic + Exam Trick. Wrong answers trigger re-teaching.' }}</p>
-        <a href="/ccna/adaptive" class="btn-primary btn-block"><i class="fas fa-play"></i> {{ t.ccna_start_adaptive or 'Start Adaptive' }}</a>
-    </div>
-    <div class="card ccna-mode-card">
-        <div class="ccna-mode-icon practice"><i class="fas fa-book-open"></i></div>
-        <h2>{{ t.ccna_practice or 'Practice Mode' }}</h2>
-        <p>{{ t.ccna_practice_desc or '165+ curated questions with explanations.' }}</p>
-        <form action="/ccna/start" method="POST"><input type="hidden" name="mode" value="practice">
-            <button type="submit" class="btn-primary btn-block"><i class="fas fa-play"></i> {{ t.ccna_start_practice or 'Start' }}</button></form>
-    </div>
-    <div class="card ccna-mode-card">
-        <div class="ccna-mode-icon exam"><i class="fas fa-clock"></i></div>
-        <h2>{{ t.ccna_exam or 'Full Exam Simulator' }}</h2>
-        <p>{{ t.ccna_exam_desc or '25 balanced questions using real CCNA domain weights + 45 min timer.' }}</p>
-        <form action="/ccna/start" method="POST"><input type="hidden" name="mode" value="exam">
-            <button type="submit" class="btn-primary btn-block"><i class="fas fa-file-circle-check"></i> {{ t.ccna_start_exam or 'Start Real Exam Sim' }}</button></form>
-    </div>
-
-    <div class="card ccna-mode-card">
-        <div class="ccna-mode-icon review"><i class="fas fa-redo"></i></div>
-        <h2>Review My Mistakes</h2>
-        <p>Only questions you got wrong before. Spaced repetition for real learning.</p>
-        <form action="/ccna/start" method="POST"><input type="hidden" name="mode" value="review">
-            <button type="submit" class="btn-primary btn-block" {% if mistake_count == 0 %}disabled title="Answer some questions first"{% endif %}>
-                <i class="fas fa-redo"></i> Review Mistakes ({{ mistake_count }})
-            </button>
-        </form>
-    </div>
-</div>
-
-{% if study_plan and study_plan.recommendations %}
-<div class="card" style="background:#f0f9ff; border-left:4px solid #0284c8;">
-    <h3><i class="fas fa-map-signs"></i> Your Personalized Study Plan</h3>
-    <ul style="margin:8px 0 12px 20px;">
-    {% for rec in study_plan.recommendations %}
-        <li>{{ rec }}</li>
-    {% endfor %}
-    </ul>
-    <small><strong>Next best action:</strong> {{ study_plan.next_action }}</small>
-</div>
-{% endif %}
-
-{% if domain_mastery %}
-<div class="card">
-    <h3><i class="fas fa-chart-bar"></i> Domain Mastery</h3>
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap:10px;">
-        {% for m in domain_mastery %}
-        <div style="padding:8px 12px; background:#f8fafc; border-radius:8px;">
-            <div style="font-weight:600;">{{ m.label }}</div>
-            <div style="font-size:1.4rem; font-weight:700; color:{% if m.mastery_pct >= 80 %}#16a34a{% elif m.mastery_pct < 60 %}#dc2626{% else %}#ca8a04{% endif %};">
-                {{ m.mastery_pct }}%
-            </div>
-            <small>{{ m.attempts }} attempts</small>
-        </div>
-        {% endfor %}
-    </div>
-</div>
-{% endif %}
-
-<div class="card">
-    <h2 class="card-title"><i class="fas fa-chart-pie"></i> {{ t.ccna_topic_breakdown or 'Topics' }} ({{ stats.full_bank_count or 300 }} {{ t.ccna_in_bank or 'in full bank' }})</h2>
-    <div class="topic-pills">
-        {% for topic in stats.topics %}
-        <form action="/ccna/start" method="POST" class="topic-pill-form">
-            <input type="hidden" name="mode" value="topic"><input type="hidden" name="topic" value="{{ topic.id }}">
-            <button type="submit" class="topic-pill"><span class="topic-pill-label">{{ topic.label }}</span><span class="topic-pill-count">{{ topic.count }}</span></button>
-        </form>
-        {% endfor %}
-    </div>
-</div>
-
-{% if analytics.total_attempts > 0 %}
-<div class="card analytics-preview-card">
-    <div class="card-title-row">
-        <h2 class="card-title"><i class="fas fa-chart-line"></i> {{ t.ccna_progress or 'Your Progress' }}</h2>
-        <a href="/ccna/leaderboard" class="btn-secondary btn-sm">{{ t.ccna_view_leaderboard or 'Full Leaderboard' }} <i class="fas fa-arrow-right"></i></a>
-    </div>
-    <div class="analytics-stats-row compact">
-        <div class="analytics-stat"><span class="analytics-stat-value">{{ analytics.total_attempts }}</span><span class="analytics-stat-label">{{ t.ccna_tries or 'Tries' }}</span></div>
-        <div class="analytics-stat"><span class="analytics-stat-value">{{ analytics.avg_score }}%</span><span class="analytics-stat-label">{{ t.ccna_avg_score or 'Avg' }}</span></div>
-        {% if analytics.best_attempt %}
-        <div class="analytics-stat highlight"><span class="analytics-stat-value">{{ analytics.best_attempt.score_pct }}%</span><span class="analytics-stat-label">{{ t.ccna_best_run or 'Best' }} · {{ analytics.best_attempt.elapsed_display }}</span></div>
-        {% endif %}
-        <div class="analytics-stat trend-{{ analytics.trend }}">
-            <span class="analytics-stat-value">{% if analytics.trend == 'improving' %}↑{% elif analytics.trend == 'declining' %}↓{% else %}→{% endif %}</span>
-            <span class="analytics-stat-label">{{ t['ccna_trend_' + analytics.trend] or analytics.trend }}</span>
-        </div>
-    </div>
-    {% if analytics.vs_last and analytics.vs_last.verdict != 'first' %}
-    <p class="vs-last-inline verdict-{{ analytics.vs_last.verdict }}">
-        {{ t.ccna_last_try or 'Last try' }}:
-        {% if analytics.vs_last.score_delta > 0 %}+{{ analytics.vs_last.score_delta }}%{% elif analytics.vs_last.score_delta < 0 %}{{ analytics.vs_last.score_delta }}%{% else %}0%{% endif %}
-        · {% if analytics.vs_last.time_better %}−{{ analytics.vs_last.time_delta_display }}{% elif analytics.vs_last.time_delta_sec > 0 %}+{{ analytics.vs_last.time_delta_display }}{% else %}{{ analytics.vs_last.time_delta_display }}{% endif %}
-        — <strong>{{ t['ccna_verdict_' + analytics.vs_last.verdict] or analytics.vs_last.verdict_label }}</strong>
-    </p>
-    {% endif %}
-</div>
-{% endif %}
-
-{% if history %}
-<div class="card">
-    <h2 class="card-title"><i class="fas fa-history"></i> {{ t.ccna_history or 'Recent' }}</h2>
-    {% for h in history[:5] %}
-    <div class="ccna-history-row">
-        <span class="ccna-grade grade-{{ h.grade }}">{{ h.grade }}</span>
-        <span>{{ h.correct }}/{{ h.total }} ({{ h.score_pct }}%)</span>
-        {% if h.elapsed_display %}<span class="text-muted"><i class="fas fa-stopwatch"></i> {{ h.elapsed_display }}</span>{% endif %}
-        <span class="text-muted">{{ h.mode|capitalize }}</span>
-    </div>
-    {% endfor %}
-    <a href="/ccna/leaderboard" class="text-link"><i class="fas fa-ranking-star"></i> {{ t.ccna_leaderboard or 'Leaderboard' }}</a>
-</div>
-{% endif %}
-
-<div class="card ccna-source-note">
-    <p><i class="fas fa-file-pdf"></i> {{ t.ccna_sources or 'Sources: Your CCNA 200-301 Premium PDF (953 MCQs) + itexamanswers.net CCNA 1-4 structure + local Packet Tracer PDFs.' }}</p>
-</div>
-
 {% endblock %}

@@ -28,86 +28,9 @@ except Exception:
 
 # --- 1. VLSM HESABLANMASI (now supports IPv4 + IPv6) ---
 def calculate_vlsm(base_network: str, departments: dict):
-    """Smart VLSM that supports both IPv4 and IPv6."""
-    version = None
-    try:
-        if '/' in base_network:
-            net = ipaddress.ip_network(base_network, strict=False)
-            version = net.version
-    except Exception:
-        pass
-
-    # Prefer new unified engine
-    if calculate_subnet_plan:
-        try:
-            results, error, ver = calculate_subnet_plan(base_network, departments)
-            if error:
-                return None, error
-            return results, None
-        except Exception as e:
-            pass  # fall back
-
-    # Fallback to legacy IPv4 only behavior
-    if version == 6 or is_ipv6(base_network):
-        # Try direct IPv6 implementation if available
-        if _core_calculate_vlsm_ipv6:
-            return _core_calculate_vlsm_ipv6(base_network, departments)
-        return None, "IPv6 dəstəyi hələ tam aktiv deyil (yeniləyin)."
-
-    # Original IPv4 path (fallback)
-    try:
-        network = ipaddress.IPv4Network(base_network, strict=False)
-    except ValueError as e:
-        return None, f"Keçərsiz IP aralığı: {e}"
-
-    sorted_deps = sorted(departments.items(), key=lambda x: x[1], reverse=True)
-    pool = [network]
-    results = []
-
-    for dep_name, host_count in sorted_deps:
-        needed = host_count + 2
-        host_bits = math.ceil(math.log2(needed))
-        new_prefix = 32 - host_bits
-
-        if not pool:
-            return None, "XƏTA: Əsas şəbəkədə kifayət qədər IP bloku qalmadı!"
-
-        current_block = pool.pop(0)
-        try:
-            subnets = list(current_block.subnets(new_prefix=new_prefix))
-        except ValueError as e:
-            return None, f"Subnet kəsilmə xətası: {e}"
-
-        allocated = subnets[0]
-        pool = subnets[1:] + pool
-        usable = allocated.num_addresses - 2
-
-        results.append({
-            "department": dep_name,
-            "required": host_count,
-            "allocated_total": allocated.num_addresses,
-            "total_ips": allocated.num_addresses,
-            "usable": usable,
-            "network_id": str(allocated.network_address),
-            "prefix": f"/{new_prefix}",
-            "prefix_num": new_prefix,
-            "subnet_mask": str(allocated.netmask),
-            "wildcard": str(allocated.hostmask),
-            "gateway": str(allocated.network_address + 1),
-            "first_host": str(allocated.network_address + 2),
-            "last_host": str(allocated.broadcast_address - 1),
-            "broadcast": str(allocated.broadcast_address),
-            "wasted_ips": usable - host_count,
-            "version": 4,
-            "ip_explanation": {
-                "network_id": "Bu ünvan şəbəkənin identifikatorudur. Heç bir cihaza verilə bilməz.",
-                "gateway": "Şəbəkə çıxış qapısı (router interfeysi). Bütün outgoing trafik buradan keçir.",
-                "first_host": "İlk istifadə edilə bilən IP. Adətən printer, server və ya network cihazlarına verilir.",
-                "last_host": "Son istifadə edilə bilən IP. Ehtiyat üçün saxlanılır.",
-                "broadcast": "Broadcast ünvanı. DHCP və ARP üçün istifadə olunur, cihazlara verilmir."
-            }
-        })
-    return results, None
+    from vlsm_engine import calculate_subnet_plan
+    results, error, version = calculate_subnet_plan(base_network, departments)
+    return results, error
 
 # --- 2. BOSS-READY MULTI-SHEET EXCEL (Executive + Everything IPs + Verification) ---
 def generate_excel(results, base_network, filename="SubnetMaster_Boss_Report.xlsx", design_notes=""):
